@@ -55,63 +55,36 @@ const INTRO_DAMPING =
 const SETTLE_THRESHOLD =
   0.008;
 
-const SIDE_FACES = [
-  {
-    position: [
-      0,
-      0,
-      FACE_OFFSET,
-    ] as const,
-
-    rotation: [
-      0,
-      0,
-      0,
-    ] as const,
-  },
-
-  {
-    position: [
-      FACE_OFFSET,
-      0,
-      0,
-    ] as const,
-
-    rotation: [
-      0,
-      Math.PI / 2,
-      0,
-    ] as const,
-  },
-
-  {
-    position: [
-      0,
-      0,
-      -FACE_OFFSET,
-    ] as const,
-
-    rotation: [
-      0,
-      Math.PI,
-      0,
-    ] as const,
-  },
-
-  {
-    position: [
-      -FACE_OFFSET,
-      0,
-      0,
-    ] as const,
-
-    rotation: [
-      0,
-      -Math.PI / 2,
-      0,
-    ] as const,
-  },
+/*
+ * Six faces. Order is chosen so every step is a clean 90 degree turn:
+ * front -> right -> top -> back -> bottom -> left -> (front)
+ */
+const FACES = [
+  { position: [0, 0, FACE_OFFSET] as const, rotation: [0, 0, 0] as const },
+  { position: [FACE_OFFSET, 0, 0] as const, rotation: [0, Math.PI / 2, 0] as const },
+  { position: [0, FACE_OFFSET, 0] as const, rotation: [-Math.PI / 2, 0, 0] as const },
+  { position: [0, 0, -FACE_OFFSET] as const, rotation: [0, Math.PI, 0] as const },
+  { position: [0, -FACE_OFFSET, 0] as const, rotation: [Math.PI / 2, 0, 0] as const },
+  { position: [-FACE_OFFSET, 0, 0] as const, rotation: [0, -Math.PI / 2, 0] as const },
 ];
+
+const FACE_COUNT = FACES.length;
+
+const FACE_TARGETS = FACES.map((face) =>
+  new THREE.Quaternion()
+    .setFromEuler(
+      new THREE.Euler(
+        face.rotation[0],
+        face.rotation[1],
+        face.rotation[2]
+      )
+    )
+    .invert()
+);
+
+const INTRO_TARGET = new THREE.Quaternion().setFromEuler(
+  new THREE.Euler(INTRO_X, INTRO_Y, 0)
+);
 
 interface WorkCube3DProps {
   projects:
@@ -169,7 +142,7 @@ function CubeScene({
 
       return Array.from(
         {
-          length: 4,
+          length: FACE_COUNT,
         },
         (_, index) =>
           projects[
@@ -230,10 +203,8 @@ function CubeScene({
       return;
     }
 
-    cube.rotation.set(
-      INTRO_X,
-      INTRO_Y,
-      0
+    cube.quaternion.copy(
+      INTRO_TARGET
     );
   }, []);
 
@@ -249,19 +220,20 @@ function CubeScene({
         return;
       }
 
-      const targetX =
-        introMode
-          ? INTRO_X
-          : 0;
+      const faceIndex =
+        (
+          (rotationStep %
+            FACE_COUNT) +
+          FACE_COUNT
+        ) %
+        FACE_COUNT;
 
-      const targetY =
+      const targetQuaternion =
         introMode
-          ? INTRO_Y
-          : -rotationStep *
-            (
-              Math.PI /
-              2
-            );
+          ? INTRO_TARGET
+          : FACE_TARGETS[
+              faceIndex
+            ];
 
       const targetKey =
         `${introMode}-${rotationStep}`;
@@ -272,7 +244,6 @@ function CubeScene({
       ) {
         lastTargetRef.current =
           targetKey;
-
         settledRef.current =
           false;
       }
@@ -282,24 +253,14 @@ function CubeScene({
           ? INTRO_DAMPING
           : ROTATION_DAMPING;
 
-      cube.rotation.x =
-        THREE.MathUtils.damp(
-          cube.rotation.x,
-          targetX,
-          damping,
-          delta
-        );
-
-      cube.rotation.y =
-        THREE.MathUtils.damp(
-          cube.rotation.y,
-          targetY,
-          damping,
-          delta
-        );
-
-      cube.rotation.z =
-        0;
+      cube.quaternion.slerp(
+        targetQuaternion,
+        1 -
+          Math.exp(
+            -damping *
+              delta
+          )
+      );
 
       const targetOpacity =
         showImages
@@ -336,31 +297,20 @@ function CubeScene({
         }
       );
 
-      const xDifference =
-        Math.abs(
-          cube.rotation.x -
-            targetX
-        );
-
-      const yDifference =
-        Math.abs(
-          cube.rotation.y -
-            targetY
+      const difference =
+        cube.quaternion.angleTo(
+          targetQuaternion
         );
 
       if (
         !introMode &&
         !settledRef.current &&
-        xDifference <
-          SETTLE_THRESHOLD &&
-        yDifference <
+        difference <
           SETTLE_THRESHOLD
       ) {
-        cube.rotation.x =
-          targetX;
-
-        cube.rotation.y =
-          targetY;
+        cube.quaternion.copy(
+          targetQuaternion
+        );
 
         settledRef.current =
           true;
@@ -440,7 +390,7 @@ function CubeScene({
             index
           ) => {
             const face =
-              SIDE_FACES[
+              FACES[
                 index
               ];
 

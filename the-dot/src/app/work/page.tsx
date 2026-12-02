@@ -1,4 +1,3 @@
-import Link from "next/link";
 import Image from "next/image";
 import { Navigation } from "@/components/Navigation";
 import { Footer } from "@/components/Footer";
@@ -6,34 +5,64 @@ import { Footer } from "@/components/Footer";
 
 const allProjects = [
   {
-    slug: "swastik-corporation",
-    client: "Swastik Corporation",
-    title: "Swastik Corporation ERP & Digital Platform",
-    category: "Product Design",
-    tags: ["ERP", "Product Design", "Web App"],
+    slug: "neel-dentistry",
+    client: "Neel Dentistry",
+    title: "Neel Dentistry",
+    category: "HEALTHCARE",
+    tags: ["Healthcare", "Website Development", "UI/UX"],
     image: "/images/work-office.jpg",
     number: "01",
-    description: "End-to-end digital transformation and ERP platform design for enterprise architecture.",
+    description: "Neel Dentistry is a dental healthcare practice focused on providing professional dental care and treatment services. Its digital presence should communicate the clinic’s services clearly and help visitors learn more about the practice. The Dot’s work is centred on presenting the clinic through a clear, approachable online experience. The website content and structure are intended to make key information easier to explore and help prospective patients take the next step in contacting the practice.",
   },
   {
-    slug: "orbit-studio",
-    client: "Orbit Studio",
-    title: "Orbit Studio Brand Identity & Flagship Website",
-    category: "Brand & Web",
-    tags: ["Brand", "Web Design", "Systems"],
+    slug: "dharaa-fashions",
+    client: "DHARAA Fashions",
+    title: "DHARAA Fashions",
+    category: "FASHION & RETAIL",
+    tags: ["Fashion", "E-commerce", "Website Development"],
     image: "/images/work-interior.jpg",
     number: "02",
-    description: "Cinematic brand strategy, design system, and digital presence for high-growth studio.",
+    description: "DHARAA Fashions is a fashion brand showcasing clothing and style collections to its customers. The brand’s digital storefront provides a space to present its products and communicate its identity to an online audience. The Dot’s project focuses on enhancing the brand’s digital shopping experience, with an emphasis on organised product presentation and straightforward browsing. The goal is to make it easier for customers to explore the collection and engage with the brand online.",
   },
   {
-    slug: "skydic-outdoor",
-    client: "Skydic Outdoor",
-    title: "Skydic Outdoor Showcase & Product Ecosystem",
-    category: "Design System",
-    tags: ["Design System", "Product", "Growth"],
+    slug: "poster-theory",
+    client: "Poster Theory",
+    title: "Poster Theory",
+    category: "POSTERS & ART",
+    tags: ["E-commerce", "Posters", "Art Prints", "UI/UX"],
     image: "/images/work-tower.jpg",
     number: "03",
-    description: "Integrated digital product ecosystem and modular component architecture.",
+    description: "Poster Theory is an online poster store offering creative prints and Polaroid-style products. It gives customers a way to discover designs and bring visual expression into their personal spaces. The Dot is developing a distinctive e-commerce experience with a minimal, design-led interface. The platform is planned around curated poster collections, clear product choices, and options that allow customers to select suitable sizes and materials.",
+  },
+  {
+    slug: "chandra-productions",
+    client: "Chandra Productions",
+    title: "Chandra Productions",
+    category: "MEDIA & PRODUCTION",
+    tags: ["Media", "Website Development", "SEO", "GEO", "AEO"],
+    image: "/images/work-office.jpg",
+    number: "04",
+    description: "Chandra Productions is a creative production company operating in the media and production space. Its website serves as a central platform to introduce the company, communicate its services, and present its work to prospective clients. The Dot’s engagement focuses on strengthening the company’s digital presence through website development and a broader online visibility strategy. This includes search engine optimization (SEO), Generative Engine Optimization (GEO), and Answer Engine Optimization (AEO).",
+  },
+  {
+    slug: "hypx-wholesale",
+    client: "HYPX Wholesale",
+    title: "HYPX Wholesale",
+    category: "WHOLESALE FASHION & E-COMMERCE",
+    tags: ["Wholesale", "E-commerce", "Content Creation", "Reels", "T-shirt Photography", "Website Enhancement"],
+    image: "/images/work-interior.jpg",
+    number: "05",
+    description: "HYPX Wholesale is an online wholesale platform for clothing, serving customers looking to purchase apparel in bulk. Its e-commerce presence is designed to make wholesale product discovery and enquiries easier for buyers. The Dot supported the brand with content creation and website enhancement. This included scripting and producing short-form videos, shooting reels, photographing T-shirts, and improving the existing website to strengthen the brand’s online presentation.",
+  },
+  {
+    slug: "vybn",
+    client: "VYBN",
+    title: "VYBN",
+    category: "FASHION & APPAREL",
+    tags: ["Fashion", "Apparel", "Content Creation", "Reels", "Product Photography", "Website Enhancement"],
+    image: "/images/work-tower.jpg",
+    number: "06",
+    description: "VYBN is a fashion and apparel brand offering streetwear and lifestyle pieces, including caps, T-shirts, and hoodies. The brand uses visual content to showcase its collections and connect with its audience. The Dot worked on the brand’s content production and digital presentation. Our work included developing reel scripts, shooting and producing short-form videos, carrying out product photography, and enhancing the brand’s existing website.",
   },
 ];
 
@@ -59,11 +88,9 @@ export default function WorkPage() {
         {/* Projects Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
           {allProjects.map((project) => (
-            <Link
+            <div
               key={project.slug}
-              href={`/work/${project.slug}`}
-              className="group relative bg-[#080A0B] rounded-[28px] overflow-hidden border border-[#22252A] shadow-xl flex flex-col justify-between p-6 md:p-8 min-h-[440px] text-white transition-transform duration-300 hover:-translate-y-2"
-              data-cursor="view"
+              className="group relative bg-[#080A0B] rounded-[28px] overflow-hidden border border-[#22252A] shadow-xl flex flex-col justify-between p-6 md:p-8 min-h-[440px] text-white"
             >
               <Image
                 src={project.image}
@@ -87,7 +114,7 @@ export default function WorkPage() {
                 <h2 className="font-sora text-[28px] md:text-[34px] font-bold text-white tracking-tight leading-snug">
                   {project.title}
                 </h2>
-                <p className="font-sora text-[14px] text-white/80 line-clamp-2">
+                <p className="font-sora text-[14px] text-white/80 line-clamp-6">
                   {project.description}
                 </p>
                 <div className="flex items-center gap-2 pt-2">
@@ -98,7 +125,7 @@ export default function WorkPage() {
                   ))}
                 </div>
               </div>
-            </Link>
+            </div>
           ))}
         </div>
       </section>
@@ -108,4 +135,3 @@ export default function WorkPage() {
     </main>
   );
 }
-

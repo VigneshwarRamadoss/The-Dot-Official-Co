@@ -9,7 +9,6 @@ import {
 } from "react";
 
 import dynamic from "next/dynamic";
-import Link from "next/link";
 
 import type { WorkProject } from "./WorkCard";
 
@@ -35,6 +34,8 @@ const WHEEL_COOLDOWN = 1000;
 const DOCKED_MANUAL_DELAY = 720;
 const WHEEL_THRESHOLD = 16;
 
+const FACE_COUNT = 6;
+
 const WORK_THOUGHTS = [
   {
     text: "A space that feels like home.",
@@ -46,6 +47,14 @@ const WORK_THOUGHTS = [
   },
   {
     text: "Clean systems make scaling feel lighter.",
+    animation: "playful",
+  },
+  {
+    text: "Good content, clearly told.",
+    animation: "thinking",
+  },
+  {
+    text: "Every brand has its own story.",
     animation: "playful",
   },
   {
@@ -145,7 +154,7 @@ export function WorkStack({
 
       return Array.from(
         {
-          length: 4,
+          length: FACE_COUNT,
         },
         (_, index) =>
           projects[
@@ -159,11 +168,11 @@ export function WorkStack({
     (
       (
         rotationStep %
-        4
+        FACE_COUNT
       ) +
-      4
+      FACE_COUNT
     ) %
-    4;
+    FACE_COUNT;
 
   const activeProject =
     faceProjects[
@@ -487,11 +496,11 @@ export function WorkStack({
           (
             (
               rotationStepRef.current %
-              4
+              FACE_COUNT
             ) +
-            4
+            FACE_COUNT
           ) %
-          4;
+          FACE_COUNT;
 
         const scrollingDown =
           event.deltaY >
@@ -499,7 +508,7 @@ export function WorkStack({
 
         if (
           scrollingDown &&
-          current === 3 &&
+          current === FACE_COUNT - 1 &&
           !wheelLockedRef.current
         ) {
           return;
@@ -759,11 +768,11 @@ export function WorkStack({
                 (
                   (
                     rotationStepRef.current %
-                    4
+                    FACE_COUNT
                   ) +
-                  4
+                  FACE_COUNT
                 ) %
-                4;
+                FACE_COUNT;
 
               if (
                 !introFinishedRef.current
@@ -1014,95 +1023,7 @@ export function WorkStack({
             )}
           </div>
 
-          {/* CTA */}
 
-          <Link
-            href={`/work/${activeProject.slug}`}
-            className="
-              group
-
-              mt-8
-
-              inline-flex
-              items-center
-              gap-4
-
-              font-sora
-
-              text-[13px]
-              font-semibold
-
-              text-[#181818]
-
-              xl:text-[14px]
-            "
-          >
-            <span className="relative">
-              View full story
-
-              <span
-                className="
-                  absolute
-                  -bottom-[6px]
-                  left-0
-
-                  h-px
-                  w-full
-
-                  origin-left
-
-                  bg-[#181818]
-
-                  transition-transform
-                  duration-500
-                  ease-[cubic-bezier(.16,1,.3,1)]
-
-                  group-hover:scale-x-[0.3]
-                "
-              />
-            </span>
-
-            <span
-              className="
-                grid
-
-                h-11
-                w-11
-
-                place-items-center
-
-                rounded-full
-
-                border
-                border-black/10
-
-                transition-all
-                duration-500
-                ease-[cubic-bezier(.16,1,.3,1)]
-
-                group-hover:rotate-45
-                group-hover:bg-[#181818]
-                group-hover:text-white
-              "
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                className="
-                  h-4
-                  w-4
-                "
-              >
-                <path
-                  d="M5 19L19 5M10 5H19V14"
-                  stroke="currentColor"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-          </Link>
 
           <p
             className="
