@@ -7,8 +7,6 @@ import {
   useState,
 } from "react";
 
-import Link from "next/link";
-
 import {
   motion,
   type PanInfo,
@@ -38,72 +36,69 @@ interface Service {
 
 const SERVICES: Service[] = [
   {
-    title: "Brand Strategy",
-    shortTitle: "Brand",
+    title: "Web & App Development",
+    shortTitle: "Web & App",
     description:
-      "Build a memorable brand with a clear position, identity and reason to choose you.",
+      "Digital experiences designed to perform. We build responsive websites, e-commerce platforms and mobile applications tailored to your business.",
     items: [
-      "Strategy",
-      "Identity",
-      "Positioning",
-    ],
-    artworkType: "brand",
-    isDark: true,
-    dotThought:
-      "Give it a personality people remember.",
-    dotAnimation: "playful",
-  },
-  {
-    title: "Digital Experience",
-    shortTitle: "Digital",
-    description:
-      "High-performing websites and commerce experiences designed around how people actually decide.",
-    items: [
-      "Websites",
+      "Website Design",
+      "Web Development",
       "E-commerce",
-      "Interactive",
+      "Mobile Applications",
     ],
     artworkType: "experience",
-    dotThought:
-      "Smooth clicks. Happy humans.",
+    isDark: true,
+    dotThought: "Smooth clicks. Happy humans.",
     dotAnimation: "excited",
   },
   {
-    title: "Product Design",
-    shortTitle: "Product",
+    title: "Custom Software Solutions",
+    shortTitle: "Software",
     description:
-      "Digital products that make complex systems easier to understand, use and scale.",
+      "We simplify complex business operations through technology. From custom platforms to workflow automation, we build solutions around the way you work.",
     items: [
-      "UI/UX",
-      "Web Apps",
-      "Design Systems",
+      "Custom Software",
+      "SaaS",
+      "Business Automation",
+      "Integrations",
     ],
     artworkType: "product",
-    dotThought:
-      "Complex stuff, made weirdly simple.",
+    dotThought: "Complex stuff, made weirdly simple.",
     dotAnimation: "thinking",
   },
   {
-    title: "Growth Systems",
-    shortTitle: "Growth",
+    title: "Content Creation & Production",
+    shortTitle: "Content",
     description:
-      "Connect conversion, automation and optimisation into a system that supports growth.",
+      "Content that captures attention and communicates your brand. We plan, shoot and produce content that gives your business a distinct voice.",
     items: [
-      "Conversion",
-      "Automation",
-      "Optimization",
+      "Reels",
+      "Photography",
+      "Videography",
+      "Creative Campaigns",
+    ],
+    artworkType: "brand",
+    dotThought: "Give it a voice people remember.",
+    dotAnimation: "playful",
+  },
+  {
+    title: "Social Media & Digital Marketing",
+    shortTitle: "Marketing",
+    description:
+      "We help brands build visibility, connect with audiences and grow their digital presence through strategic content and marketing.",
+    items: [
+      "Social Media Management",
+      "SEO",
+      "Digital Marketing",
+      "Brand Strategy",
     ],
     artworkType: "growth",
-    dotThought:
-      "Small wins stacking up. I like this.",
+    dotThought: "Small wins stacking up. I like this.",
     dotAnimation: "proud",
   },
 ];
 
 const AUTO_PLAY_DELAY = 5000;
-
-const EXPLORE_THOUGHT =
-  "Curious about everything we can build?";
 
 export function Services() {
   const sectionRef =
@@ -112,7 +107,7 @@ export function Services() {
   const [
     activeIndex,
     setActiveIndex,
-  ] = useState(1);
+  ] = useState(0);
 
   const [
     isVisible,
@@ -123,11 +118,6 @@ export function Services() {
     isTabVisible,
     setIsTabVisible,
   ] = useState(true);
-
-  const [
-    isExploreHovered,
-    setIsExploreHovered,
-  ] = useState(false);
 
   /* =======================================================
      CAROUSEL
@@ -242,8 +232,7 @@ export function Services() {
   useEffect(() => {
     if (
       !isVisible ||
-      !isTabVisible ||
-      isExploreHovered
+      !isTabVisible
     ) {
       return;
     }
@@ -272,7 +261,6 @@ export function Services() {
     activeIndex,
     isVisible,
     isTabVisible,
-    isExploreHovered,
   ]);
 
   /* =======================================================
@@ -308,48 +296,6 @@ export function Services() {
     activeIndex,
     isVisible,
   ]);
-
-  /* =======================================================
-     EXPLORE INTERACTION
-     ======================================================= */
-
-  const handleExploreEnter =
-    useCallback(() => {
-      setIsExploreHovered(
-        true
-      );
-
-      window.dispatchEvent(
-        new CustomEvent(
-          "dot:services-explore",
-          {
-            detail: {
-              active: true,
-              thought:
-                EXPLORE_THOUGHT,
-            },
-          }
-        )
-      );
-    }, []);
-
-  const handleExploreLeave =
-    useCallback(() => {
-      setIsExploreHovered(
-        false
-      );
-
-      window.dispatchEvent(
-        new CustomEvent(
-          "dot:services-explore",
-          {
-            detail: {
-              active: false,
-            },
-          }
-        )
-      );
-    }, []);
 
   /* =======================================================
      CAROUSEL HOVER
@@ -478,14 +424,14 @@ export function Services() {
           className="
             relative
             z-20
-            pt-10
-            md:pt-12
-            lg:pt-14
+            pt-16
+            md:pt-18
+            lg:pt-20
           "
         >
           <div
             className="
-              max-w-[650px]
+              max-w-[780px]
               text-left
             "
           >
@@ -500,119 +446,40 @@ export function Services() {
                 md:text-[10px]
               "
             >
-              Our
+              Services
             </p>
 
             <h2
               className="
                 mt-1.5
                 font-sora
-                text-[44px]
+                text-[30px]
                 font-bold
-                leading-none
-                tracking-[-0.06em]
+                leading-[1.02]
+                tracking-[-0.05em]
                 text-[#171717]
-                sm:text-[50px]
-                md:text-[58px]
-                xl:text-[64px]
+                sm:text-[36px]
+                md:text-[42px]
+                xl:text-[48px]
               "
             >
-              Services
+              Everything your business needs to grow digitally.
             </h2>
 
             <p
               className="
                 mt-3
-                max-w-[560px]
+                max-w-[600px]
                 font-sora
                 text-[12px]
                 leading-[1.55]
-                text-black/42
+                text-black/50
                 sm:text-[13px]
                 md:text-[14px]
               "
             >
-              End-to-end digital
-              solutions built to
-              strengthen your brand,
-              product and growth.
+              We combine creative thinking, technical expertise and strategic execution to deliver solutions that make an impact.
             </p>
-          </div>
-
-          {/* =================================================
-              EXPLORE ALL SERVICES
-             ================================================= */}
-
-          <div
-            className="
-              absolute
-              right-[-24px]
-              top-7
-              z-30
-              hidden
-              p-6
-              sm:block
-              md:top-9
-            "
-            onPointerEnter={
-              handleExploreEnter
-            }
-            onPointerLeave={
-              handleExploreLeave
-            }
-          >
-            <Link
-              href="/services"
-              onFocus={
-                handleExploreEnter
-              }
-              onBlur={
-                handleExploreLeave
-              }
-              className="
-                group
-                relative
-                inline-flex
-                items-center
-                gap-2
-                whitespace-nowrap
-                font-sora
-                text-[10px]
-                font-semibold
-                uppercase
-                tracking-[0.14em]
-                text-black/38
-                transition-colors
-                duration-300
-                hover:text-black
-              "
-            >
-              Explore all services
-
-              <span
-                className="
-                  transition-transform
-                  duration-300
-                  group-hover:translate-x-1
-                "
-              >
-                →
-              </span>
-
-              <span
-                data-dot-services-explore-anchor
-                aria-hidden="true"
-                className="
-                  pointer-events-none
-                  absolute
-                  -left-[44px]
-                  top-1/2
-                  h-px
-                  w-px
-                  -translate-y-1/2
-                "
-              />
-            </Link>
           </div>
         </div>
 
@@ -717,8 +584,6 @@ export function Services() {
 
           {/* =================================================
               DOT HOME
-
-              Raised from the previous position.
              ================================================= */}
 
           <span

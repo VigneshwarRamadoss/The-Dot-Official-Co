@@ -44,7 +44,7 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
       {/* Nav Items */}
       <nav className="flex flex-col gap-6 my-auto text-left">
         {[
-          { name: "Work", href: "/work" },
+          { name: "Work", href: "/#work" },
           { name: "Services", href: "/services" },
           { name: "About", href: "/about" },
           { name: "Contact", href: "/contact" },

@@ -49,39 +49,39 @@ const STORY = [
     number: "01",
 
     eyebrow:
-      "START WITH THE PROBLEM",
+      "ABOUT US",
 
     title:
-      "We understand before we build.",
+      "More than an agency. A growth partner.",
 
     body:
-      "We begin by understanding the business, the user, the constraint and the real problem underneath the brief.",
+      "The Dot is a creative and digital growth agency helping businesses transform ideas into meaningful digital experiences.",
   },
 
   {
     number: "02",
 
     eyebrow:
-      "CONNECT THE DISCIPLINES",
+      "WHAT WE BRING TOGETHER",
 
     title:
-      "Strategy, design and technology move together.",
+      "Solutions that don't just look good — they work.",
 
     body:
-      "We connect thinking, design and execution early — so each decision supports the same outcome instead of becoming a disconnected handoff.",
+      "We bring together design, technology, content and strategy to build solutions that don't just look good — they work.",
   },
 
   {
     number: "03",
 
     eyebrow:
-      "BUILD WHAT MATTERS",
+      "ONE OBJECTIVE",
 
     title:
-      "Then we turn the thinking into useful digital experiences.",
+      "Making your business move forward.",
 
     body:
-      "Brands, websites, digital products and growth systems — built around the problem, not the template.",
+      "Whether it's a website, a digital product, a brand's online presence or a complete content strategy, we approach every project with one objective: making your business move forward.",
   },
 ];
 

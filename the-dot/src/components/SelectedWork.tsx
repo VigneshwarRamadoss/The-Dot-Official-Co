@@ -5,8 +5,6 @@ import {
   useState,
 } from "react";
 
-import Link from "next/link";
-
 import { WorkStack } from "./WorkStack";
 import type { WorkProject } from "./WorkCard";
 
@@ -214,40 +212,9 @@ export function SelectedWork() {
                 xl:text-[52px]
               "
             >
-              Featured Case Studies
+              Selected Work
             </h2>
           </div>
-
-          <Link
-            href="/work"
-            className="
-              group
-              mt-1
-              hidden
-              items-center
-              gap-2
-              font-sora
-              text-[12px]
-              font-medium
-              text-black/42
-              transition-colors
-              duration-300
-              hover:text-black
-              md:flex
-            "
-          >
-            All projects
-
-            <span
-              className="
-                transition-transform
-                duration-300
-                group-hover:translate-x-1
-              "
-            >
-              →
-            </span>
-          </Link>
         </div>
 
         {/* =================================================
@@ -263,38 +230,6 @@ export function SelectedWork() {
           <WorkStack
             projects={sampleProjects}
           />
-        </div>
-
-        {/* MOBILE CTA */}
-
-        <div
-          className="
-            mt-4
-            shrink-0
-            md:hidden
-          "
-          style={{
-            opacity:
-              headerVisible
-                ? 1
-                : 0,
-          }}
-        >
-          <Link
-            href="/work"
-            className="
-              inline-flex
-              items-center
-              gap-2
-              font-sora
-              text-[13px]
-              font-semibold
-              text-black/55
-            "
-          >
-            All projects
-            <span>→</span>
-          </Link>
         </div>
       </div>
     </section>

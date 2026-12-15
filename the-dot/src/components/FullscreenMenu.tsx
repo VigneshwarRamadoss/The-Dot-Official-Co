@@ -7,8 +7,10 @@ import {
 } from "react";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import gsap from "gsap";
 
+import { markSkipPreloader } from "@/lib/transition-state";
 import {
   EdgeCurve,
   EDGE_CURVE_WIDTH,
@@ -48,7 +50,7 @@ const navItems: NavItemData[] = [
     id: "contact",
     num: "04",
     label: "CONTACT",
-    href: "/book-a-call",
+    href: "/contact",
   },
 ];
 
@@ -68,6 +70,7 @@ export function FullscreenMenu({
   activeSection,
   onSelectSection,
 }: FullscreenMenuProps) {
+  const router = useRouter();
   const rootRef =
     useRef<HTMLDivElement>(null);
 
@@ -481,18 +484,18 @@ export function FullscreenMenu({
       false;
 
     if (item.href) {
-      window.location.assign(
-        item.href
-      );
+      const targetHref = item.href;
+      onClose();
+      markSkipPreloader();
+      router.push(targetHref);
 
       return;
     }
 
+    onClose();
     onSelectSection(
       item.id
     );
-
-    onClose();
   };
 
   /* =======================================================
@@ -503,11 +506,10 @@ export function FullscreenMenu({
     returnHomeAfterCloseRef.current =
       false;
 
+    onClose();
     onSelectSection(
       "hero"
     );
-
-    onClose();
   };
 
   /* =======================================================
@@ -956,6 +958,10 @@ export function FullscreenMenu({
 
               <Link
                 href="/book-a-call"
+                onClick={() => {
+                  onClose();
+                  markSkipPreloader();
+                }}
 
                 className="
                   font-semibold

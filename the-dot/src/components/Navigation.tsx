@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
+import { markSkipPreloader } from "@/lib/transition-state";
 import { NavigationTrigger } from "./NavigationTrigger";
 import { FullscreenMenu } from "./FullscreenMenu";
 
@@ -11,7 +13,6 @@ function getSectionFromPath(pathname: string) {
   if (pathname === "/book-a-call") return "contact";
   if (pathname.startsWith("/contact")) return "contact";
   if (pathname.startsWith("/services")) return "services";
-  if (pathname.startsWith("/work")) return "work";
   if (pathname.startsWith("/team")) return "team";
   if (pathname.startsWith("/about")) return "about";
 
@@ -20,37 +21,59 @@ function getSectionFromPath(pathname: string) {
 
 export function Navigation() {
   const pathname = usePathname();
+  const router = useRouter();
 
   const [menuOpen, setMenuOpen] = useState(false);
+  const [homeSection, setHomeSection] = useState("hero");
+  const [homeNavReady, setHomeNavReady] = useState(false);
 
-  const [activeSection, setActiveSection] = useState(() =>
-    getSectionFromPath(pathname)
-  );
+  const activeSection =
+    pathname === "/" ? homeSection : getSectionFromPath(pathname);
 
   const contactFormMode =
-    pathname === "/book-a-call";
+    pathname === "/book-a-call" || pathname.startsWith("/contact");
 
   useEffect(() => {
-    setActiveSection(
-      getSectionFromPath(pathname)
-    );
-  }, [pathname]);
+    const handleSectionChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ section: string }>).detail;
+      if (detail?.section) {
+        setHomeSection(detail.section);
+      }
+    };
 
-  const handleSelectSection = (
-    id: string
-  ) => {
-    setActiveSection(id);
+    const handleHomeNavReady = (event: Event) => {
+      const detail = (event as CustomEvent<{ ready: boolean }>).detail;
+      setHomeNavReady(Boolean(detail?.ready));
+    };
 
-    if (
-      typeof window !==
-      "undefined"
-    ) {
-      window.location.href =
-        id === "hero"
-          ? "/"
-          : `/#${id}`;
+    window.addEventListener("dot:section-change", handleSectionChange);
+    window.addEventListener("dot:home-nav-ready", handleHomeNavReady);
+
+    return () => {
+      window.removeEventListener("dot:section-change", handleSectionChange);
+      window.removeEventListener("dot:home-nav-ready", handleHomeNavReady);
+    };
+  }, []);
+
+  const handleSelectSection = (id: string) => {
+    if (pathname === "/") {
+      setHomeSection(id);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("dot:navigate-section", {
+            detail: { id },
+          })
+        );
+      }
+      return;
     }
+
+    const targetHref = id === "hero" ? "/" : `/#${id}`;
+    markSkipPreloader();
+    router.push(targetHref);
   };
+
+  const triggerVisible = pathname !== "/" || homeNavReady;
 
   return (
     <>
@@ -86,16 +109,22 @@ export function Navigation() {
         >
           <Link
             href="/"
+            onClick={(event) => {
+              if (pathname === "/") {
+                if (activeSection !== "hero") {
+                  event.preventDefault();
+                  handleSelectSection("hero");
+                }
+                return;
+              }
+
+              event.preventDefault();
+              handleSelectSection("hero");
+            }}
             className="
-              rounded-full
-
-              border
-              border-black/5
-
-              bg-[#F5F5F5]/80
-
-              px-3
-              py-1.5
+              inline-flex
+              items-center
+              gap-2
 
               font-sora
               text-[15px]
@@ -105,33 +134,32 @@ export function Navigation() {
 
               text-[#040404]
 
-              backdrop-blur-md
-
               transition-opacity
 
-              hover:opacity-80
+              hover:opacity-75
             "
           >
-            THE DOT
+            <Image
+              src="/brand/the-dot-mark.svg.svg"
+              alt=""
+              width={20}
+              height={20}
+              aria-hidden="true"
+              className="h-[20px] w-[20px] shrink-0"
+            />
+            <span>THE DOT</span>
           </Link>
 
-          <NavigationTrigger
-            isOpen={menuOpen}
-            activeSection={
-              activeSection
-            }
-            routeMode={
-              contactFormMode
-                ? "contact-form"
-                : "default"
-            }
-            onToggle={() => {
-              setMenuOpen(
-                (previous) =>
-                  !previous
-              );
-            }}
-          />
+          {triggerVisible && (
+            <NavigationTrigger
+              isOpen={menuOpen}
+              activeSection={activeSection}
+              routeMode={contactFormMode ? "contact-form" : "default"}
+              onToggle={() => {
+                setMenuOpen((previous) => !previous);
+              }}
+            />
+          )}
         </div>
       </header>
 
@@ -140,12 +168,8 @@ export function Navigation() {
         onClose={() => {
           setMenuOpen(false);
         }}
-        activeSection={
-          activeSection
-        }
-        onSelectSection={
-          handleSelectSection
-        }
+        activeSection={activeSection}
+        onSelectSection={handleSelectSection}
       />
     </>
   );

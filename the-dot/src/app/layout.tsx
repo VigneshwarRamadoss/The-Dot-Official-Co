@@ -6,6 +6,7 @@ import {
 } from "next/font/google";
 
 import "./globals.css";
+import { Navigation } from "@/components/Navigation";
 
 const sora = Sora({
   subsets: ["latin"],
@@ -65,6 +66,7 @@ export default function RootLayout({
           selection:text-white
         "
       >
+        <Navigation />
         {children}
       </body>
     </html>

@@ -10,12 +10,11 @@ import {
 
 import gsap from "gsap";
 
+import {
+  isPreloaderSkipped,
+  markSkipPreloader,
+} from "@/lib/transition-state";
 import { Preloader } from "./Preloader";
-
-import { NavigationTrigger } from "./NavigationTrigger";
-
-import { FullscreenMenu } from "./FullscreenMenu";
-
 import { HomeScene } from "./HomeScene";
 import { Services } from "./Services";
 import { SelectedWork } from "./SelectedWork";
@@ -37,27 +36,18 @@ export function SectionManager() {
   const [
     preloaderComplete,
     setPreloaderComplete,
-  ] = useState(false);
+  ] = useState(() => isPreloaderSkipped());
 
   /*
    * ======================================================
    * HERO → MENU HANDOFF
    * ======================================================
-   *
-   * This becomes true when:
-   *
-   * small video
-   * → fullscreen video
-   * → video starts reducing left
-   *
-   * At that exact moment the right menu
-   * curve is mounted.
    */
 
   const [
     heroMenuReady,
     setHeroMenuReady,
-  ] = useState(false);
+  ] = useState(() => isPreloaderSkipped());
 
   /*
    * ======================================================
@@ -71,10 +61,7 @@ export function SectionManager() {
   ] =
     useState<SceneId>("hero");
 
-  const [
-    menuOpen,
-    setMenuOpen,
-  ] = useState(false);
+  const activeSectionRef = useRef<SceneId>("hero");
 
   const sceneRefs =
     useRef<
@@ -89,6 +76,15 @@ export function SectionManager() {
       team: null,
     });
 
+  useEffect(() => {
+    activeSectionRef.current = activeSection;
+    window.dispatchEvent(
+      new CustomEvent("dot:section-change", {
+        detail: { section: activeSection },
+      })
+    );
+  }, [activeSection]);
+
   /*
    * ======================================================
    * CALLBACKS
@@ -97,6 +93,7 @@ export function SectionManager() {
 
   const handlePreloaderComplete =
     useCallback(() => {
+      markSkipPreloader();
       setPreloaderComplete(
         true
       );
@@ -141,6 +138,11 @@ export function SectionManager() {
         hash as SceneId
       )
     ) {
+      if (hash !== "hero") {
+        markSkipPreloader();
+        setPreloaderComplete(true);
+        setHeroMenuReady(true);
+      }
       setActiveSection(
         hash as SceneId
       );
@@ -150,7 +152,7 @@ export function SectionManager() {
       hash === "contact"
     ) {
       window.location.replace(
-        "/book-a-call"
+        "/contact"
       );
     }
   }, []);
@@ -161,7 +163,7 @@ export function SectionManager() {
    * ======================================================
    */
 
-  const navigateToSection = (
+  const navigateToSection = useCallback((
     target: string
   ) => {
     if (
@@ -178,16 +180,18 @@ export function SectionManager() {
     const targetId =
       target as SceneId;
 
+    const previousSection = activeSectionRef.current;
+
     if (
       targetId ===
-      activeSection
+      previousSection
     ) {
       return;
     }
 
     const current =
       sceneRefs.current[
-        activeSection
+        previousSection
       ];
 
     const destination =
@@ -220,12 +224,6 @@ export function SectionManager() {
       nextUrl
     );
 
-    /*
-     * ==================================================
-     * REDUCED MOTION
-     * ==================================================
-     */
-
     if (reduced) {
       gsap.set(
         current,
@@ -255,12 +253,6 @@ export function SectionManager() {
 
       return;
     }
-
-    /*
-     * ==================================================
-     * SCENE TRANSITION
-     * ==================================================
-     */
 
     const timeline =
       gsap.timeline();
@@ -324,11 +316,26 @@ export function SectionManager() {
           "power3.out",
       }
     );
-  };
+  }, []);
+
+  useEffect(() => {
+    const handleNavigateEvent = (event: Event) => {
+      const detail = (event as CustomEvent<{ id?: string }>).detail;
+      if (detail?.id) {
+        navigateToSection(detail.id);
+      }
+    };
+
+    window.addEventListener("dot:navigate-section", handleNavigateEvent);
+
+    return () => {
+      window.removeEventListener("dot:navigate-section", handleNavigateEvent);
+    };
+  }, [navigateToSection]);
 
   /*
    * ======================================================
-   * HERO READINESS
+   * HERO READINESS & NAV HANDOFF
    * ======================================================
    */
 
@@ -336,21 +343,20 @@ export function SectionManager() {
     preloaderComplete &&
     activeSection === "hero";
 
-  /*
-   * On other direct routes:
-   * menu can appear immediately.
-   *
-   * On Home:
-   * menu waits until Hero full-screen
-   * video begins shrinking.
-   */
-
   const navigationReady =
     preloaderComplete &&
     (
       activeSection !== "hero" ||
       heroMenuReady
     );
+
+  useEffect(() => {
+    window.dispatchEvent(
+      new CustomEvent("dot:home-nav-ready", {
+        detail: { ready: navigationReady },
+      })
+    );
+  }, [navigationReady]);
 
   /*
    * ======================================================
@@ -437,50 +443,6 @@ export function SectionManager() {
             handlePreloaderComplete
           }
         />
-      )}
-
-      {/* =================================================
-          RIGHT MENU
-         ================================================= */}
-
-      {navigationReady && (
-        <>
-          <NavigationTrigger
-            isOpen={
-              menuOpen
-            }
-
-            activeSection={
-              activeSection
-            }
-
-            onToggle={() =>
-              setMenuOpen(
-                true
-              )
-            }
-          />
-
-          <FullscreenMenu
-            isOpen={
-              menuOpen
-            }
-
-            activeSection={
-              activeSection
-            }
-
-            onClose={() =>
-              setMenuOpen(
-                false
-              )
-            }
-
-            onSelectSection={
-              navigateToSection
-            }
-          />
-        </>
       )}
 
       {/* =================================================

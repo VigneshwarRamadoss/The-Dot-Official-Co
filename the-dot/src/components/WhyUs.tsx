@@ -20,45 +20,45 @@ const REASONS = [
   {
     number: "01",
     heading:
-      "We understand before we build.",
+      "Strategy before execution",
     description:
-      "We begin with the business, the customer, the constraint and the real problem underneath the brief. The solution comes after we understand what truly needs to change.",
+      "We understand the business before choosing the solution.",
     image: "/why-us/why-01.jpg",
   },
 
   {
     number: "02",
     heading:
-      "One team. Fewer disconnected decisions.",
+      "Creativity with purpose",
     description:
-      "Strategy, design and technology move together from the beginning. That means fewer handoffs, less translation loss and a clearer product from idea to execution.",
+      "Every design decision has a reason behind it.",
     image: "/why-us/why-02.jpg",
   },
 
   {
     number: "03",
     heading:
-      "We design for real behaviour.",
+      "Technology that works",
     description:
-      "The work is shaped around how real customers discover, understand and use the experience — not around what simply looks impressive inside a presentation.",
+      "We build practical solutions, not unnecessary complexity.",
     image: "/why-us/why-03.jpg",
   },
 
   {
     number: "04",
     heading:
-      "We refine until it feels inevitable.",
+      "One team, multiple capabilities",
     description:
-      "Good work usually comes from removing what does not belong. We iterate on hierarchy, interaction, content and details until the experience feels simple and intentional.",
+      "Design, development, production and marketing under one roof.",
     image: "/why-us/why-04.jpg",
   },
 
   {
     number: "05",
     heading:
-      "The work has to perform after launch.",
+      "Built for what comes next",
     description:
-      "A website or product is not finished when it ships. We care about whether people understand it, trust it, use it and whether it creates the business outcome it was built for.",
+      "We think beyond launch day and create with scalability in mind.",
     image: "/why-us/why-05.jpg",
   },
 ];
@@ -399,37 +399,54 @@ export function WhyUs() {
             text-black/35
           "
         >
-          The Dot
+          Why us
         </p>
-
-        {/* Smaller WHY US */}
 
         <h2
           className="
             mt-4
 
+            max-w-[920px]
+
             font-sora
 
-            text-[44px]
+            text-[36px]
             font-bold
 
-            uppercase
+            leading-[0.98]
 
-            leading-[0.9]
-
-            tracking-[-0.06em]
+            tracking-[-0.055em]
 
             text-[#111111]
 
-            sm:text-[54px]
+            sm:text-[44px]
 
-            md:text-[68px]
+            md:text-[56px]
 
-            lg:text-[80px]
+            lg:text-[66px]
           "
         >
-          Why us
+          We don&apos;t believe in one-size-fits-all solutions.
         </h2>
+
+        <p
+          className="
+            mt-5
+
+            max-w-[560px]
+
+            font-sora
+
+            text-[15px]
+            leading-[1.6]
+
+            text-black/55
+
+            md:text-[18px]
+          "
+        >
+          Your business is different. Your digital strategy should be too.
+        </p>
       </div>
 
       {/* =================================================

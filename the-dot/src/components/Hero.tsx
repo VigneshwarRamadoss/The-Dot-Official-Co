@@ -9,6 +9,11 @@ import {
 import Link from "next/link";
 import gsap from "gsap";
 
+import {
+  isPreloaderSkipped,
+  markSkipPreloader,
+} from "@/lib/transition-state";
+
 const HERO_VIDEOS = [
   "/video/hero.mp4",
   "/video/hero.mp4",
@@ -63,9 +68,6 @@ export function Hero({
   const sectionRef =
     useRef<HTMLElement>(null);
 
-  const logoRef =
-    useRef<HTMLAnchorElement>(null);
-
   const introFrameRef =
     useRef<HTMLDivElement>(null);
 
@@ -73,7 +75,7 @@ export function Hero({
     useRef<HTMLVideoElement>(null);
 
   const headlineRef =
-    useRef<HTMLHeadingElement>(null);
+    useRef<HTMLDivElement>(null);
 
   const carouselStageRef =
     useRef<HTMLDivElement>(null);
@@ -89,7 +91,7 @@ export function Hero({
     >([]);
 
   const ctaRef =
-    useRef<HTMLAnchorElement>(null);
+    useRef<HTMLDivElement>(null);
 
   const indicatorsRef =
     useRef<HTMLDivElement>(null);
@@ -105,7 +107,7 @@ export function Hero({
   ] = useState(false);
 
   const hasPlayedRef =
-    useRef(false);
+    useRef(isPreloaderSkipped());
 
   const menuSentRef =
     useRef(false);
@@ -117,9 +119,6 @@ export function Hero({
   useEffect(() => {
     const section =
       sectionRef.current;
-
-    const logo =
-      logoRef.current;
 
     const introFrame =
       introFrameRef.current;
@@ -149,7 +148,6 @@ export function Hero({
 
     if (
       !section ||
-      !logo ||
       !introFrame ||
       !introVideo ||
       !headline ||
@@ -264,7 +262,6 @@ export function Hero({
 
       gsap.set(
         [
-          logo,
           headline,
           carouselStage,
           cta,
@@ -325,14 +322,6 @@ export function Hero({
     /* =====================================================
        INITIAL STATE
        ===================================================== */
-
-    gsap.set(
-      logo,
-      {
-        opacity: 0,
-        y: -8,
-      }
-    );
 
     gsap.set(
       headline,
@@ -436,7 +425,6 @@ export function Hero({
 
       gsap.set(
         [
-          logo,
           headline,
           cta,
           indicators,
@@ -553,25 +541,6 @@ export function Hero({
               ease:
                 "power3.inOut",
             }
-          );
-
-          /*
-           * THE DOT.
-           */
-
-          timeline.to(
-            logo,
-            {
-              opacity: 1,
-
-              y: 0,
-
-              duration: 0.55,
-
-              ease:
-                "power3.out",
-            },
-            "-=0.6"
           );
 
           /*
@@ -891,37 +860,6 @@ export function Hero({
         text-brand
       "
     >
-      {/* THE DOT */}
-
-      <Link
-        ref={logoRef}
-        href="/"
-        aria-label="THE DOT — Home"
-        className="
-          absolute
-          left-6
-          top-7
-          z-[60]
-
-          font-sora
-          text-[13px]
-          font-bold
-          uppercase
-          tracking-[0.24em]
-          text-brand
-
-          transition-opacity
-          duration-300
-          hover:opacity-50
-
-          md:left-12
-          md:top-9
-          md:text-[14px]
-        "
-      >
-        THE DOT
-      </Link>
-
       {/* FULLSCREEN INTRO */}
 
       <div
@@ -979,46 +917,61 @@ export function Hero({
       >
         {/* HEADLINE */}
 
-        <h1
+        <div
           ref={headlineRef}
           className="
             relative
             z-20
-
             mx-auto
             max-w-[930px]
-
             text-center
-
-            font-sora
-            text-[31px]
-            font-bold
-            leading-[0.98]
-            tracking-[-0.05em]
-            text-brand
-
-            sm:text-[37px]
-            md:text-[43px]
-            lg:text-[48px]
-            xl:text-[52px]
           "
         >
-          We turn{" "}
-
-          <span
+          <h1
             className="
-              font-instrument
-              font-normal
-              italic
-              tracking-[-0.03em]
+              font-sora
+              text-[29px]
+              font-bold
+              leading-[0.98]
+              tracking-[-0.05em]
+              text-brand
+
+              sm:text-[35px]
+              md:text-[42px]
+              lg:text-[46px]
+              xl:text-[50px]
             "
           >
-            business problems
-          </span>{" "}
+            Ideas are everywhere.{" "}
+            <span
+              className="
+                font-instrument
+                font-normal
+                italic
+                tracking-[-0.03em]
+              "
+            >
+              Execution makes the difference.
+            </span>
+          </h1>
 
-          into digital experiences
-          people choose.
-        </h1>
+          <p
+            className="
+              mx-auto
+              mt-3
+              max-w-[620px]
+              font-sora
+              text-[13px]
+              leading-[1.55]
+              text-black/55
+              sm:text-[14px]
+              md:text-[15px]
+            "
+          >
+            From building digital products to creating content that connects, we
+            help businesses move forward.
+          </p>
+        </div>
 
         {/* CAROUSEL */}
 
@@ -1029,15 +982,15 @@ export function Hero({
           className="
             relative
 
-            mt-6
-            h-[38svh]
+            mt-5
+            h-[35svh]
             w-full
 
             shrink-0
 
             overflow-visible
 
-            md:mt-7
+            md:mt-6
           "
         >
           {HERO_VIDEOS.map(
@@ -1147,82 +1100,129 @@ export function Hero({
             relative
             z-20
 
-            mt-7
+            mt-6
 
             flex
             flex-col
             items-center
           "
         >
-          <Link
+          <div
             ref={ctaRef}
-            href="/book-a-call"
             className="
-              group
-
-              inline-flex
+              flex
+              flex-wrap
               items-center
-
-              gap-5
-
-              rounded-full
-
-              bg-brand
-
-              py-[7px]
-              pl-6
-              pr-[7px]
-
-              font-sora
-
-              text-[11px]
-              font-semibold
-
-              uppercase
-
-              tracking-[0.15em]
-
-              text-white
-
-              transition-all
-              duration-300
-
-              hover:bg-accent
-
-              md:text-[12px]
+              justify-center
+              gap-3
             "
           >
-            <span>
-              Contact us
-            </span>
-
-            <span
-              aria-hidden="true"
+            <Link
+              href="/contact"
+              onClick={() => markSkipPreloader()}
               className="
-                grid
+                group
 
-                h-10
-                w-10
+                inline-flex
+                items-center
 
-                place-items-center
+                gap-5
 
                 rounded-full
 
-                bg-white
+                bg-brand
 
-                text-[17px]
-                text-brand
+                py-[7px]
+                pl-6
+                pr-[7px]
 
-                transition-transform
+                font-sora
+
+                text-[11px]
+                font-semibold
+
+                uppercase
+
+                tracking-[0.15em]
+
+                text-white
+
+                transition-all
                 duration-300
 
-                group-hover:translate-x-[2px]
-                group-hover:-translate-y-[2px]
+                hover:bg-accent
+
+                md:text-[12px]
               "
             >
-              ↗
-            </span>
-          </Link>
+              <span>
+                Start a Project
+              </span>
+
+              <span
+                aria-hidden="true"
+                className="
+                  grid
+
+                  h-10
+                  w-10
+
+                  place-items-center
+
+                  rounded-full
+
+                  bg-white
+
+                  text-[17px]
+                  text-brand
+
+                  transition-transform
+                  duration-300
+
+                  group-hover:translate-x-[2px]
+                  group-hover:-translate-y-[2px]
+                "
+              >
+                ↗
+              </span>
+            </Link>
+
+            <a
+              href="#work"
+              onClick={(event) => {
+                event.preventDefault();
+                window.dispatchEvent(
+                  new CustomEvent("dot:navigate-section", {
+                    detail: { id: "work" },
+                  })
+                );
+              }}
+              className="
+                inline-flex
+                items-center
+                justify-center
+                rounded-full
+                border
+                border-black/15
+                bg-white
+                px-6
+                py-[17px]
+                font-sora
+                text-[11px]
+                font-semibold
+                uppercase
+                tracking-[0.15em]
+                text-brand
+                transition-colors
+                duration-300
+                hover:border-black
+                hover:bg-[#F5F5F5]
+                md:text-[12px]
+              "
+            >
+              Explore Our Work
+            </a>
+          </div>
 
           <div
             ref={indicatorsRef}

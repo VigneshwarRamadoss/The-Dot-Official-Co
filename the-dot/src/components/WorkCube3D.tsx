@@ -55,36 +55,65 @@ const INTRO_DAMPING =
 const SETTLE_THRESHOLD =
   0.008;
 
-/*
- * Six faces. Order is chosen so every step is a clean 90 degree turn:
- * front -> right -> top -> back -> bottom -> left -> (front)
- */
-const FACES = [
-  { position: [0, 0, FACE_OFFSET] as const, rotation: [0, 0, 0] as const },
-  { position: [FACE_OFFSET, 0, 0] as const, rotation: [0, Math.PI / 2, 0] as const },
-  { position: [0, FACE_OFFSET, 0] as const, rotation: [-Math.PI / 2, 0, 0] as const },
-  { position: [0, 0, -FACE_OFFSET] as const, rotation: [0, Math.PI, 0] as const },
-  { position: [0, -FACE_OFFSET, 0] as const, rotation: [Math.PI / 2, 0, 0] as const },
-  { position: [-FACE_OFFSET, 0, 0] as const, rotation: [0, -Math.PI / 2, 0] as const },
+const SIDE_FACES = [
+  {
+    position: [
+      0,
+      0,
+      FACE_OFFSET,
+    ] as const,
+
+    rotation: [
+      0,
+      0,
+      0,
+    ] as const,
+  },
+
+  {
+    position: [
+      FACE_OFFSET,
+      0,
+      0,
+    ] as const,
+
+    rotation: [
+      0,
+      Math.PI / 2,
+      0,
+    ] as const,
+  },
+
+  {
+    position: [
+      0,
+      0,
+      -FACE_OFFSET,
+    ] as const,
+
+    rotation: [
+      0,
+      Math.PI,
+      0,
+    ] as const,
+  },
+
+  {
+    position: [
+      -FACE_OFFSET,
+      0,
+      0,
+    ] as const,
+
+    rotation: [
+      0,
+      -Math.PI / 2,
+      0,
+    ] as const,
+  },
 ];
 
-const FACE_COUNT = FACES.length;
-
-const FACE_TARGETS = FACES.map((face) =>
-  new THREE.Quaternion()
-    .setFromEuler(
-      new THREE.Euler(
-        face.rotation[0],
-        face.rotation[1],
-        face.rotation[2]
-      )
-    )
-    .invert()
-);
-
-const INTRO_TARGET = new THREE.Quaternion().setFromEuler(
-  new THREE.Euler(INTRO_X, INTRO_Y, 0)
-);
+const FACE_COUNT = SIDE_FACES.length;
 
 interface WorkCube3DProps {
   projects:
@@ -132,36 +161,16 @@ function CubeScene({
   const lastTargetRef =
     useRef("");
 
-  const faceProjects =
-    useMemo(() => {
-      if (
-        projects.length === 0
-      ) {
-        return [];
-      }
-
-      return Array.from(
-        {
-          length: FACE_COUNT,
-        },
-        (_, index) =>
-          projects[
-            index %
-              projects.length
-          ]
-      );
-    }, [projects]);
-
   const urls =
     useMemo(
       () =>
-        faceProjects.map(
+        projects.map(
           (
             project
           ) =>
             project.image
         ),
-      [faceProjects]
+      [projects]
     );
 
   const textures =
@@ -195,6 +204,79 @@ function CubeScene({
     textures,
   ]);
 
+  const faceProjects =
+    useMemo(() => {
+      if (
+        projects.length === 0
+      ) {
+        return [];
+      }
+
+      const page =
+        Math.floor(
+          rotationStep /
+            FACE_COUNT
+        );
+
+      return Array.from(
+        {
+          length: FACE_COUNT,
+        },
+        (_, index) =>
+          projects[
+            page *
+              FACE_COUNT +
+              index
+          ] ?? projects[0]
+      );
+    }, [
+      projects,
+      rotationStep,
+    ]);
+
+  const faceTextures =
+    useMemo(
+      () =>
+        faceProjects.map(
+          (project) => {
+            const idx =
+              projects.indexOf(
+                project
+              );
+            return (
+              textures[
+                idx >= 0
+                  ? idx
+                  : 0
+              ] ??
+              textures[0]
+            );
+          }
+        ),
+      [
+        faceProjects,
+        projects,
+        textures,
+      ]
+    );
+
+  useEffect(() => {
+    imageMaterialsRef.current.forEach(
+      (material, index) => {
+        if (
+          !material ||
+          !faceTextures[index]
+        ) {
+          return;
+        }
+        material.map =
+          faceTextures[index];
+        material.needsUpdate =
+          true;
+      }
+    );
+  }, [faceTextures]);
+
   useEffect(() => {
     const cube =
       cubeRef.current;
@@ -203,8 +285,10 @@ function CubeScene({
       return;
     }
 
-    cube.quaternion.copy(
-      INTRO_TARGET
+    cube.rotation.set(
+      INTRO_X,
+      INTRO_Y,
+      0
     );
   }, []);
 
@@ -220,20 +304,19 @@ function CubeScene({
         return;
       }
 
-      const faceIndex =
-        (
-          (rotationStep %
-            FACE_COUNT) +
-          FACE_COUNT
-        ) %
-        FACE_COUNT;
-
-      const targetQuaternion =
+      const targetX =
         introMode
-          ? INTRO_TARGET
-          : FACE_TARGETS[
-              faceIndex
-            ];
+          ? INTRO_X
+          : 0;
+
+      const targetY =
+        introMode
+          ? INTRO_Y
+          : -rotationStep *
+            (
+              Math.PI /
+              2
+            );
 
       const targetKey =
         `${introMode}-${rotationStep}`;
@@ -244,6 +327,7 @@ function CubeScene({
       ) {
         lastTargetRef.current =
           targetKey;
+
         settledRef.current =
           false;
       }
@@ -253,14 +337,24 @@ function CubeScene({
           ? INTRO_DAMPING
           : ROTATION_DAMPING;
 
-      cube.quaternion.slerp(
-        targetQuaternion,
-        1 -
-          Math.exp(
-            -damping *
-              delta
-          )
-      );
+      cube.rotation.x =
+        THREE.MathUtils.damp(
+          cube.rotation.x,
+          targetX,
+          damping,
+          delta
+        );
+
+      cube.rotation.y =
+        THREE.MathUtils.damp(
+          cube.rotation.y,
+          targetY,
+          damping,
+          delta
+        );
+
+      cube.rotation.z =
+        0;
 
       const targetOpacity =
         showImages
@@ -297,20 +391,31 @@ function CubeScene({
         }
       );
 
-      const difference =
-        cube.quaternion.angleTo(
-          targetQuaternion
+      const xDifference =
+        Math.abs(
+          cube.rotation.x -
+            targetX
+        );
+
+      const yDifference =
+        Math.abs(
+          cube.rotation.y -
+            targetY
         );
 
       if (
         !introMode &&
         !settledRef.current &&
-        difference <
+        xDifference <
+          SETTLE_THRESHOLD &&
+        yDifference <
           SETTLE_THRESHOLD
       ) {
-        cube.quaternion.copy(
-          targetQuaternion
-        );
+        cube.rotation.x =
+          targetX;
+
+        cube.rotation.y =
+          targetY;
 
         settledRef.current =
           true;
@@ -384,19 +489,14 @@ function CubeScene({
           />
         </mesh>
 
-        {faceProjects.map(
+        {SIDE_FACES.map(
           (
-            project,
+            face,
             index
           ) => {
-            const face =
-              FACES[
-                index
-              ];
-
             return (
               <mesh
-                key={`${project.slug}-${index}`}
+                key={index}
                 position={[
                   face.position[0],
                   face.position[1],
@@ -428,7 +528,7 @@ function CubeScene({
                       material;
                   }}
                   map={
-                    textures[
+                    faceTextures[
                       index
                     ]
                   }

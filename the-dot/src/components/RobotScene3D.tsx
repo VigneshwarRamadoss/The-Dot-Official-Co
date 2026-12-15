@@ -270,11 +270,17 @@ function RobotModel({
        * Frame-rate independent smoothing.
        */
 
+      const d =
+        Math.min(
+          delta,
+          1 / 30
+        );
+
       const smoothing =
         1 -
         Math.pow(
           0.0008,
-          delta
+          d
         );
 
       group.position.x =
@@ -382,7 +388,7 @@ export function RobotScene3D({
 
         dpr={[
           1,
-          1.5,
+          2,
         ]}
 
         camera={{
@@ -488,6 +494,8 @@ export function RobotScene3D({
           {/* FLOOR SHADOW */}
 
           <ContactShadows
+            frames={1}
+
             position={[
               0,
               -1.62,
