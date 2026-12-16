@@ -11,6 +11,7 @@ import { useRouter } from "next/navigation";
 import gsap from "gsap";
 
 import { markSkipPreloader } from "@/lib/transition-state";
+import { BrandMark } from "./BrandMark";
 import {
   EdgeCurve,
   EDGE_CURVE_WIDTH,
@@ -633,40 +634,21 @@ export function FullscreenMenu({
 
             <button
               type="button"
-
-              onClick={
-                returnHome
-              }
-
+              onClick={returnHome}
               aria-label="THE DOT — Home"
-
               className="
                 w-fit
-
                 cursor-pointer
-
-                font-sora
-
-                text-[13px]
-                font-bold
-
-                uppercase
-
-                tracking-[0.24em]
-
-                text-white
-
                 transition-opacity
                 duration-300
-
                 hover:opacity-55
-
-                focus:outline-none
-
-                md:text-[14px]
+                focus-visible:outline-none
+                focus-visible:ring-2
+                focus-visible:ring-white/60
+                rounded-sm
               "
             >
-              THE DOT
+              <BrandMark tone="dark" />
             </button>
 
             {/* ===========================================
@@ -978,7 +960,7 @@ export function FullscreenMenu({
                   hover:text-[#C9A09D]
                 "
               >
-                Book a discovery call ↗
+                Contact us ↗
               </Link>
             </div>
           </div>

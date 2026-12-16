@@ -1,354 +1,192 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-} from "react";
-
+import { useEffect, useRef } from "react";
 import Image from "next/image";
-
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-gsap.registerPlugin(ScrollTrigger);
+interface ReasonItem {
+  number: string;
+  leading: string;
+  trailing: string;
+  description: string;
+  image: string;
+  align: "left" | "right";
+}
 
-/* =========================================================
-   CONTENT
-   ========================================================= */
-
-const REASONS = [
+const REASONS: ReasonItem[] = [
   {
     number: "01",
-    heading:
-      "Strategy before execution",
+    leading: "Strategy before",
+    trailing: "execution",
     description:
       "We understand the business before choosing the solution.",
     image: "/why-us/why-01.jpg",
+    align: "left",
   },
-
   {
     number: "02",
-    heading:
-      "Creativity with purpose",
-    description:
-      "Every design decision has a reason behind it.",
+    leading: "Creativity with",
+    trailing: "purpose",
+    description: "Every design decision has a reason behind it.",
     image: "/why-us/why-02.jpg",
+    align: "right",
   },
-
   {
     number: "03",
-    heading:
-      "Technology that works",
+    leading: "Technology",
+    trailing: "that works",
     description:
       "We build practical solutions, not unnecessary complexity.",
     image: "/why-us/why-03.jpg",
+    align: "left",
   },
-
   {
     number: "04",
-    heading:
-      "One team, multiple capabilities",
+    leading: "One team,",
+    trailing: "multiple capabilities",
     description:
       "Design, development, production and marketing under one roof.",
     image: "/why-us/why-04.jpg",
+    align: "right",
   },
-
   {
     number: "05",
-    heading:
-      "Built for what comes next",
+    leading: "Built for what",
+    trailing: "comes next",
     description:
       "We think beyond launch day and create with scalability in mind.",
     image: "/why-us/why-05.jpg",
+    align: "left",
   },
 ];
 
-/* =========================================================
-   CURVED ROUTE
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value));
+}
 
-   Starts inside first content region.
-   Ends inside fifth content region.
-   ========================================================= */
+function easeInOutQuad(w: number) {
+  return w < 0.5 ? 2 * w * w : 1 - (-2 * w + 2) ** 2 / 2;
+}
 
-const ROUTE_PATH = `
-  M 645 330
-
-  C 720 455,
-    710 610,
-    610 720
-
-  C 520 820,
-    420 900,
-    365 1040
-
-  C 315 1175,
-    345 1305,
-    455 1415
-
-  C 565 1525,
-    660 1635,
-    670 1775
-
-  C 680 1915,
-    610 2035,
-    510 2145
-
-  C 410 2255,
-    345 2375,
-    365 2515
-
-  C 388 2660,
-    485 2760,
-    600 2875
-
-  C 705 2980,
-    730 3110,
-    670 3245
-
-  C 620 3355,
-    555 3410,
-    520 3470
-`;
-
-/* =========================================================
-   WHY US
-   ========================================================= */
-
+/**
+ * Why Us / How We Work — Single-Viewport Alternating Editorial Blocks.
+ * Each block occupies a full 100svh desktop frame with alternating white/black
+ * backgrounds, split headline around an expanding top-anchored image row
+ * (`min(42vw, 760px)` max width, `38svh` max height, 16:10 aspect), and zero
+ * dividers between blocks.
+ */
 export function WhyUs() {
-  const sectionRef =
-    useRef<HTMLElement>(null);
-
-  const contentRef =
-    useRef<HTMLDivElement>(null);
-
-  const progressPathRef =
-    useRef<SVGPathElement>(null);
-
-  const reasonRefs =
-    useRef<
-      Array<HTMLDivElement | null>
-    >([]);
-
-  /* =======================================================
-     SCROLL ANIMATION
-     ======================================================= */
+  const sectionRef = useRef<HTMLElement>(null);
+  const blockRefs = useRef<(HTMLElement | null)[]>([]);
 
   useEffect(() => {
-    const section =
-      sectionRef.current;
+    const section = sectionRef.current;
+    if (!section) return;
 
-    const content =
-      contentRef.current;
-
-    const progressPath =
-      progressPathRef.current;
-
-    if (
-      !section ||
-      !content ||
-      !progressPath
-    ) {
+    const reducedMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reducedMq.matches) {
+      blockRefs.current.forEach((node) => {
+        node?.style.setProperty("--tex-open", "1");
+      });
       return;
     }
 
-    const reduced =
-      window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
-      ).matches;
+    const smoothedValues = REASONS.map(() => 0);
 
-    const scroller =
-      section.closest<HTMLElement>(
-        '[data-scene-scroll][data-active="true"]'
-      ) ??
-      section.closest<HTMLElement>(
-        "[data-scene-scroll]"
-      ) ??
-      undefined;
+    const getScroller = () =>
+      section.closest<HTMLElement>("[data-scene-scroll]") ?? null;
 
-    const pathLength =
-      progressPath.getTotalLength();
+    // Tracks block top entry only so inner image growth never triggers measurement loops.
+    const computeTarget = (
+      node: HTMLElement,
+      containerTop: number,
+      containerH: number
+    ) => {
+      const rectTop = node.getBoundingClientRect().top - containerTop;
+      const startTop = containerH * 0.72;
+      const travel = Math.max(240, containerH * 0.6);
+      const progress = clamp((startTop - rectTop) / travel, 0, 1);
+      return easeInOutQuad(progress);
+    };
 
-    /* =====================================================
-       INITIAL BLACK FILL
-       ===================================================== */
+    const syncImmediate = () => {
+      const scroller = getScroller();
+      if (scroller && scroller.dataset.active !== "true") return;
 
-    gsap.set(progressPath, {
-      strokeDasharray:
-        `${pathLength} ${pathLength}`,
+      const containerTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const containerH = scroller ? scroller.clientHeight : window.innerHeight;
 
-      strokeDashoffset:
-        reduced
-          ? 0
-          : pathLength,
-    });
+      blockRefs.current.forEach((node, index) => {
+        if (!node) return;
+        const target = computeTarget(node, containerTop, containerH);
+        smoothedValues[index] = target;
+        node.style.setProperty("--tex-open", target.toFixed(4));
+      });
+    };
 
-    const ctx =
-      gsap.context(() => {
-        /* ===============================================
-           BLACK FILL MOVES WITH SCROLL
-           =============================================== */
+    syncImmediate();
 
-        if (!reduced) {
-          ScrollTrigger.create({
-            trigger: content,
+    const tick = () => {
+      if (reducedMq.matches) return;
 
-            scroller,
+      const scroller = getScroller();
+      if (scroller && scroller.dataset.active !== "true") {
+        return;
+      }
 
-            start:
-              "top 70%",
+      const containerTop = scroller ? scroller.getBoundingClientRect().top : 0;
+      const containerH = scroller ? scroller.clientHeight : window.innerHeight;
 
-            end:
-              "bottom 76%",
+      for (let i = 0; i < REASONS.length; i += 1) {
+        const node = blockRefs.current[i];
+        if (!node) continue;
 
-            scrub: 0.2,
+        const target = computeTarget(node, containerTop, containerH);
+        const current = smoothedValues[i];
+        const diff = target - current;
 
-            invalidateOnRefresh:
-              true,
-
-            onUpdate:
-              (self) => {
-                gsap.set(
-                  progressPath,
-                  {
-                    strokeDashoffset:
-                      pathLength *
-                      (1 -
-                        self.progress),
-                  }
-                );
-              },
-          });
-        }
-
-        /* ===============================================
-           CONTENT REVEALS
-           =============================================== */
-
-        reasonRefs.current.forEach(
-          (
-            reason
-          ) => {
-            if (!reason) {
-              return;
-            }
-
-            const image =
-              reason.querySelector(
-                "[data-why-image]"
-              );
-
-            const copy =
-              reason.querySelector(
-                "[data-why-copy]"
-              );
-
-            if (
-              !image ||
-              !copy
-            ) {
-              return;
-            }
-
-            if (reduced) {
-              gsap.set(
-                [
-                  image,
-                  copy,
-                ],
-                {
-                  opacity: 1,
-                  y: 0,
-                  scale: 1,
-                }
-              );
-
-              return;
-            }
-
-            gsap.fromTo(
-              image,
-              {
-                opacity: 0,
-
-                y: 50,
-
-                scale: 0.975,
-              },
-              {
-                opacity: 1,
-
-                y: 0,
-
-                scale: 1,
-
-                ease:
-                  "power3.out",
-
-                scrollTrigger: {
-                  trigger:
-                    reason,
-
-                  scroller,
-
-                  start:
-                    "top 82%",
-
-                  end:
-                    "top 50%",
-
-                  scrub: 0.42,
-                },
-              }
-            );
-
-            gsap.fromTo(
-              copy,
-              {
-                opacity: 0,
-
-                y: 38,
-              },
-              {
-                opacity: 1,
-
-                y: 0,
-
-                ease:
-                  "power3.out",
-
-                scrollTrigger: {
-                  trigger:
-                    reason,
-
-                  scroller,
-
-                  start:
-                    "top 78%",
-
-                  end:
-                    "top 52%",
-
-                  scrub: 0.42,
-                },
-              }
-            );
+        if (Math.abs(diff) <= 0.002) {
+          if (current !== target) {
+            smoothedValues[i] = target;
+            node.style.setProperty("--tex-open", target.toFixed(4));
           }
-        );
-      }, section);
-
-    const frame =
-      requestAnimationFrame(
-        () => {
-          ScrollTrigger.refresh();
+          continue;
         }
-      );
+
+        const next = current + diff * 0.14;
+        smoothedValues[i] = next;
+        node.style.setProperty("--tex-open", next.toFixed(4));
+      }
+    };
+
+    const handleMotionChange = () => {
+      if (reducedMq.matches) {
+        blockRefs.current.forEach((node, index) => {
+          smoothedValues[index] = 1;
+          node?.style.setProperty("--tex-open", "1");
+        });
+      } else {
+        syncImmediate();
+      }
+    };
+
+    const handleSectionChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ section?: string }>).detail;
+      if (detail?.section === "hero") {
+        window.requestAnimationFrame(syncImmediate);
+      }
+    };
+
+    gsap.ticker.add(tick);
+    reducedMq.addEventListener("change", handleMotionChange);
+    window.addEventListener("resize", syncImmediate);
+    window.addEventListener("dot:section-change", handleSectionChange);
 
     return () => {
-      cancelAnimationFrame(
-        frame
-      );
-
-      ctx.revert();
+      gsap.ticker.remove(tick);
+      reducedMq.removeEventListener("change", handleMotionChange);
+      window.removeEventListener("resize", syncImmediate);
+      window.removeEventListener("dot:section-change", handleSectionChange);
     };
   }, []);
 
@@ -356,635 +194,180 @@ export function WhyUs() {
     <section
       ref={sectionRef}
       id="why-us"
-      className="
-        relative
-        w-full
-        overflow-hidden
-        bg-white
-        text-[#111111]
-      "
+      className="relative w-full overflow-x-clip bg-white text-[#111111]"
     >
       {/* =================================================
-          INTRO
+          SECTION HEADER (SEAMLESS LIGHT SURFACE)
          ================================================= */}
-
-      <div
-        className="
-          relative
-          z-20
-
-          mx-auto
-          max-w-[1440px]
-
-          px-6
-
-          pb-[8svh]
-          pt-[10svh]
-
-          md:px-10
-          lg:px-12
-        "
-      >
-        <p
+      <div data-header-theme="light" className="w-full bg-white text-[#111111]">
+        <div
           className="
-            font-sora
-
-            text-[10px]
-            font-semibold
-
-            uppercase
-
-            tracking-[0.28em]
-
-            text-black/35
+            relative
+            z-10
+            mx-auto
+            w-full
+            max-w-[1440px]
+            px-6
+            pb-4
+            pt-14
+            md:px-10
+            md:pb-6
+            md:pr-24
+            md:pt-20
+            lg:px-12
+            lg:pr-28
           "
         >
-          Why us
-        </p>
+          <p className="font-sora text-[10px] font-semibold uppercase tracking-[0.28em] text-black/35">
+            Why us
+          </p>
 
-        <h2
-          className="
-            mt-4
+          <h2
+            className="
+              mt-4
+              max-w-[920px]
+              font-sora
+              text-[36px]
+              font-bold
+              leading-[0.98]
+              tracking-[-0.055em]
+              text-[#111111]
+              sm:text-[44px]
+              md:text-[56px]
+              lg:text-[66px]
+            "
+          >
+            We don&apos;t believe in one-size-fits-all solutions.
+          </h2>
 
-            max-w-[920px]
-
-            font-sora
-
-            text-[36px]
-            font-bold
-
-            leading-[0.98]
-
-            tracking-[-0.055em]
-
-            text-[#111111]
-
-            sm:text-[44px]
-
-            md:text-[56px]
-
-            lg:text-[66px]
-          "
-        >
-          We don&apos;t believe in one-size-fits-all solutions.
-        </h2>
-
-        <p
-          className="
-            mt-5
-
-            max-w-[560px]
-
-            font-sora
-
-            text-[15px]
-            leading-[1.6]
-
-            text-black/55
-
-            md:text-[18px]
-          "
-        >
-          Your business is different. Your digital strategy should be too.
-        </p>
+          <p
+            className="
+              mt-4
+              max-w-[560px]
+              font-sora
+              text-[15px]
+              leading-[1.6]
+              text-black/55
+              md:text-[18px]
+            "
+          >
+            Your business is different. Your digital strategy should be too.
+          </p>
+        </div>
       </div>
 
       {/* =================================================
-          CONTENT
+          FIVE SINGLE-VIEWPORT ALTERNATING BLOCKS
          ================================================= */}
+      <div className="relative z-10 flex w-full flex-col">
+        {REASONS.map((reason, index) => {
+          const isRight = reason.align === "right";
+          const isDarkBlock = index % 2 === 1;
 
-      <div
-        ref={contentRef}
-
-        className="
-          relative
-          z-10
-
-          mx-auto
-
-          w-full
-          max-w-[1440px]
-
-          px-6
-          pb-[7svh]
-
-          md:px-10
-          lg:px-12
-        "
-      >
-        {/* =================================================
-            CURVED ROUTE
-           ================================================= */}
-
-        <svg
-          aria-hidden="true"
-
-          viewBox="0 0 1000 3800"
-
-          preserveAspectRatio="none"
-
-          className="
-            pointer-events-none
-
-            absolute
-            inset-0
-
-            z-[1]
-
-            h-full
-            w-full
-
-            overflow-hidden
-          "
-        >
-          <defs>
-            {/* =========================================
-                GLOW
-
-                Glow follows EXACTLY the same
-                curved border.
-               ========================================= */}
-
-            <filter
-              id="why-route-glow"
-              x="-100%"
-              y="-100%"
-              width="300%"
-              height="300%"
+          return (
+            <article
+              key={reason.number}
+              ref={(el) => {
+                blockRefs.current[index] = el;
+              }}
+              data-header-theme={isDarkBlock ? "dark" : "light"}
+              className={[
+                "why-tex-block flex w-full flex-col justify-start transition-colors duration-300 md:min-h-[100svh]",
+                isDarkBlock
+                  ? "bg-[#0B0B0B] text-white"
+                  : "bg-white text-[#111111]",
+              ].join(" ")}
             >
-              <feGaussianBlur
-                stdDeviation="18"
-              />
-            </filter>
-
-            <filter
-              id="why-route-soft-glow"
-              x="-100%"
-              y="-100%"
-              width="300%"
-              height="300%"
-            >
-              <feGaussianBlur
-                stdDeviation="7"
-              />
-            </filter>
-          </defs>
-
-          {/* =================================================
-              LARGE ATMOSPHERIC GLOW
-
-              Same path as route.
-              No separate swirl anymore.
-             ================================================= */}
-
-          <path
-            d={
-              ROUTE_PATH
-            }
-
-            fill="none"
-
-            stroke="#000000"
-
-            strokeOpacity="0.10"
-
-            strokeWidth="76"
-
-            strokeLinecap="round"
-
-            strokeLinejoin="round"
-
-            filter="url(#why-route-glow)"
-
-            vectorEffect="non-scaling-stroke"
-          />
-
-          {/* =================================================
-              CLOSER SECONDARY GLOW
-
-              Adds density directly around border.
-             ================================================= */}
-
-          <path
-            d={
-              ROUTE_PATH
-            }
-
-            fill="none"
-
-            stroke="#000000"
-
-            strokeOpacity="0.10"
-
-            strokeWidth="46"
-
-            strokeLinecap="round"
-
-            strokeLinejoin="round"
-
-            filter="url(#why-route-soft-glow)"
-
-            vectorEffect="non-scaling-stroke"
-          />
-
-          {/* =================================================
-              OUTER BORDER
-             ================================================= */}
-
-          <path
-            d={
-              ROUTE_PATH
-            }
-
-            fill="none"
-
-            stroke="#000000"
-
-            strokeOpacity="0.13"
-
-            strokeWidth="28"
-
-            strokeLinecap="round"
-
-            strokeLinejoin="round"
-
-            vectorEffect="non-scaling-stroke"
-          />
-
-          {/* =================================================
-              EMPTY INNER CHANNEL
-             ================================================= */}
-
-          <path
-            d={
-              ROUTE_PATH
-            }
-
-            fill="none"
-
-            stroke="#FFFFFF"
-
-            strokeWidth="18"
-
-            strokeLinecap="round"
-
-            strokeLinejoin="round"
-
-            vectorEffect="non-scaling-stroke"
-          />
-
-          {/* =================================================
-              BLACK SCROLL FILL
-
-              This is the ONLY animated flow now.
-
-              It occupies the complete inside channel.
-             ================================================= */}
-
-          <path
-            ref={
-              progressPathRef
-            }
-
-            d={
-              ROUTE_PATH
-            }
-
-            fill="none"
-
-            stroke="#111111"
-
-            strokeWidth="18"
-
-            strokeLinecap="round"
-
-            strokeLinejoin="round"
-
-            vectorEffect="non-scaling-stroke"
-          />
-        </svg>
-
-        {/* =================================================
-            REASONS
-           ================================================= */}
-
-        {REASONS.map(
-          (
-            reason,
-            index
-          ) => {
-            const imageRight =
-              index % 2 ===
-              0;
-
-            return (
-              <div
-                key={
-                  reason.number
-                }
-
-                ref={(el) => {
-                  reasonRefs.current[
-                    index
-                  ] =
-                    el;
-                }}
-
-                className="
-                  relative
-
-                  z-20
-
-                  grid
-
-                  min-h-[75svh]
-
-                  items-center
-
-                  gap-12
-
-                  py-[8svh]
-
-                  md:grid-cols-12
-
-                  md:gap-10
-
-                  lg:min-h-[78svh]
-                "
-              >
-                {/* =======================================
-                    COPY
-                   ======================================= */}
-
+              <div className="mx-auto w-full max-w-[1440px] px-6 py-10 md:px-10 md:pb-8 md:pl-10 md:pr-24 md:pt-[76px] lg:px-12 lg:pb-10 lg:pr-28 lg:pt-[84px]">
                 <div
-                  data-why-copy
-
-                  className={`
-                    relative
-
-                    ${
-                      imageRight
-                        ? `
-                          md:order-1
-                          md:col-start-1
-                          md:col-span-4
-                        `
-                        : `
-                          md:order-2
-                          md:col-start-9
-                          md:col-span-4
-                        `
-                    }
-                  `}
+                  className={[
+                    "flex w-full flex-col",
+                    isRight ? "items-end text-right" : "items-start text-left",
+                  ].join(" ")}
                 >
+                  {/* 1. Section Number + Decorative Rule */}
                   <div
-                    className="
-                      mb-5
-
-                      flex
-                      items-center
-                      gap-4
-                    "
+                    className={[
+                      "mb-4 flex items-center gap-4",
+                      isRight ? "flex-row-reverse" : "",
+                    ].join(" ")}
                   >
                     <span
-                      className="
-                        font-sora
-
-                        text-[13px]
-                        font-semibold
-
-                        tracking-[0.12em]
-
-                        text-black/38
-                      "
+                      className={`font-sora text-[12px] font-semibold tracking-[0.14em] tabular-nums ${
+                        isDarkBlock ? "text-white/50" : "text-black/40"
+                      }`}
                     >
-                      {
-                        reason.number
-                      }
+                      {reason.number}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`h-px w-10 ${
+                        isDarkBlock ? "bg-white/20" : "bg-black/15"
+                      }`}
+                    />
+                  </div>
+
+                  {/* 2-4. Split Headline: Leading + Expanding Image + Trailing */}
+                  <h3
+                    className={[
+                      "flex w-full flex-col",
+                      isRight ? "items-end text-right" : "items-start text-left",
+                    ].join(" ")}
+                  >
+                    <span
+                      className={`why-tex-heading why-tex-text block max-w-[18ch] font-sora font-bold ${
+                        isDarkBlock ? "text-white" : "text-[#111111]"
+                      }`}
+                    >
+                      {reason.leading}
+                      <span className="sr-only"> </span>
                     </span>
 
                     <span
-                      className="
-                        h-px
-                        w-11
+                      style={{
+                        transformOrigin: isRight ? "top right" : "top left",
+                      }}
+                      className={[
+                        "why-tex-media-box mt-4 md:mt-5",
+                        isRight ? "self-end" : "self-start",
+                        isDarkBlock
+                          ? "bg-[#161616] ring-1 ring-white/10"
+                          : "bg-[#EAE7E1]",
+                      ].join(" ")}
+                    >
+                      <Image
+                        src={reason.image}
+                        alt=""
+                        aria-hidden="true"
+                        width={1200}
+                        height={750}
+                        sizes="(max-width: 767px) 86vw, (max-width: 1023px) 50vw, 42vw"
+                        className="why-tex-img"
+                      />
+                    </span>
 
-                        bg-black/14
-                      "
-                    />
-                  </div>
-
-                  <h3
-                    className="
-                      max-w-[520px]
-
-                      font-sora
-
-                      text-[40px]
-                      font-bold
-
-                      leading-[0.97]
-
-                      tracking-[-0.055em]
-
-                      text-[#111111]
-
-                      sm:text-[46px]
-
-                      md:text-[56px]
-
-                      lg:text-[64px]
-                    "
-                  >
-                    {
-                      reason.heading
-                    }
+                    <span
+                      className={`why-tex-heading why-tex-text mt-4 block max-w-[18ch] font-sora font-bold md:mt-5 ${
+                        isDarkBlock ? "text-white" : "text-[#111111]"
+                      }`}
+                    >
+                      {reason.trailing}
+                    </span>
                   </h3>
 
+                  {/* 5. Supporting Description */}
                   <p
-                    className="
-                      mt-6
-
-                      max-w-[475px]
-
-                      font-sora
-
-                      text-[15px]
-
-                      leading-[1.7]
-
-                      text-black/58
-
-                      md:text-[17px]
-
-                      lg:text-[18px]
-                    "
+                    className={`why-tex-body mt-3 max-w-[46ch] font-sora text-[14px] leading-[1.55] md:mt-4 md:text-[16px] lg:text-[17px] ${
+                      isDarkBlock ? "text-white/68" : "text-black/62"
+                    }`}
                   >
-                    {
-                      reason.description
-                    }
+                    {reason.description}
                   </p>
                 </div>
-
-                {/* =======================================
-                    IMAGE
-                   ======================================= */}
-
-                <div
-                  data-why-image
-
-                  className={`
-                    relative
-
-                    ${
-                      imageRight
-                        ? `
-                          md:order-2
-                          md:col-start-6
-                          md:col-span-7
-                        `
-                        : `
-                          md:order-1
-                          md:col-start-1
-                          md:col-span-7
-                        `
-                    }
-                  `}
-                >
-                  <div
-                    className="
-                      relative
-
-                      aspect-[1.48/1]
-
-                      w-full
-
-                      overflow-hidden
-
-                      rounded-[28px]
-
-                      border
-                      border-black/[0.04]
-
-                      bg-[#F3F3F3]
-
-                      shadow-[0_24px_60px_rgba(0,0,0,0.08)]
-                    "
-                  >
-                    <Image
-                      src={
-                        reason.image
-                      }
-
-                      alt={
-                        reason.heading
-                      }
-
-                      fill
-
-                      className="
-                        object-cover
-                      "
-
-                      sizes="
-                        (max-width: 768px) 100vw,
-                        58vw
-                      "
-                    />
-
-                    {/* NUMBER */}
-
-                    <div
-                      className="
-                        absolute
-
-                        left-5
-                        top-5
-
-                        grid
-                        h-12
-                        w-12
-
-                        place-items-center
-
-                        rounded-full
-
-                        border
-                        border-black/[0.06]
-
-                        bg-white/95
-
-                        shadow-[0_8px_24px_rgba(0,0,0,0.08)]
-                      "
-                    >
-                      <span
-                        className="
-                          font-sora
-
-                          text-[10px]
-                          font-semibold
-
-                          tracking-[0.14em]
-
-                          text-[#111111]
-                        "
-                      >
-                        {
-                          reason.number
-                        }
-                      </span>
-                    </div>
-
-                    {/* CONNECTION NODE */}
-
-                    <div
-                      className={`
-                        absolute
-
-                        top-1/2
-
-                        z-30
-
-                        grid
-                        h-6
-                        w-6
-
-                        -translate-y-1/2
-
-                        place-items-center
-
-                        rounded-full
-
-                        border
-                        border-black/15
-
-                        bg-white
-
-                        shadow-[0_7px_18px_rgba(0,0,0,0.08)]
-
-                        ${
-                          imageRight
-                            ? "-left-3"
-                            : "-right-3"
-                        }
-                      `}
-                    >
-                      <span
-                        className="
-                          h-2.5
-                          w-2.5
-
-                          rounded-full
-
-                          bg-black
-                        "
-                      />
-                    </div>
-                  </div>
-                </div>
               </div>
-            );
-          }
-        )}
+            </article>
+          );
+        })}
       </div>
     </section>
   );

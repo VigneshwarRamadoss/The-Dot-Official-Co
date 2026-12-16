@@ -1,6 +1,8 @@
 "use client";
 
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+
+import { useSafeReducedMotion } from "@/lib/use-safe-reduced-motion";
 
 const BAND_WORDS = [
   { text: "We", italic: false },
@@ -15,7 +17,7 @@ const BAND_WORDS = [
 ];
 
 export function HeroBand() {
-  const reducedMotion = Boolean(useReducedMotion());
+  const reducedMotion = useSafeReducedMotion();
 
   return (
     <section

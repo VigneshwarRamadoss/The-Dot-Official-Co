@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { LegalDocument } from "@/components/LegalDocument";
+import { LegalPageLayout } from "@/components/legal/LegalPageLayout";
 import { TERMS_AND_CONDITIONS_DATA } from "@/lib/legal-policies";
 
 export const metadata: Metadata = {
@@ -13,5 +13,5 @@ export const metadata: Metadata = {
 };
 
 export default function TermsAndConditionsPage() {
-  return <LegalDocument policy={TERMS_AND_CONDITIONS_DATA} />;
+  return <LegalPageLayout policy={TERMS_AND_CONDITIONS_DATA} />;
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
+import { useSafeReducedMotion } from "@/lib/use-safe-reduced-motion";
 
 import { Hero } from "./Hero";
 import { HeroBand } from "./HeroBand";
@@ -20,7 +20,7 @@ export function HomeScene({
   onHeroMenuReady,
 }: HomeSceneProps) {
   const whyWrapperRef = useRef<HTMLDivElement>(null);
-  const reducedMotion = Boolean(useReducedMotion());
+  const reducedMotion = useSafeReducedMotion();
   const [curveDepth, setCurveDepth] = useState(0);
 
   useEffect(() => {

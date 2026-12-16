@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
-import { GrokBot, type AnimationName } from "./mascot/GrokBot";
+import { GrokBot } from "./mascot/GrokBot";
 
 interface TeamSocial {
   label: "LinkedIn" | "Instagram" | "GitHub";
@@ -135,20 +135,6 @@ If your brand isn't doing the selling before you open your mouth — that's the 
 
 const AUTO_PLAY_DELAY = 5000;
 
-const TEAM_DOT_REACTIONS: Array<{
-  thought: string;
-  animation: AnimationName;
-}> = [
-  { thought: "Engineering mode. Built to hold up.", animation: "curious" },
-  { thought: "Conversion-first design. No leaks.", animation: "proud" },
-  { thought: "Visual systems that speak first.", animation: "thinking" },
-  {
-    thought:
-      "Obviously, the team's most charming member. Impeccable taste. Perfect timing.",
-    animation: "excited",
-  },
-];
-
 export function TeamShowcase() {
   const rootRef = useRef<HTMLDivElement>(null);
   const [activeMember, setActiveMember] = useState(0);
@@ -160,33 +146,6 @@ export function TeamShowcase() {
   const [bioOpen, setBioOpen] = useState(false);
 
   const current = TEAM[activeMember];
-
-  /* =======================================================
-     DOT REACTION
-     Keeps the selected member state inside TeamShowcase.
-     NavigationTrigger only reacts to the event.
-     ======================================================= */
-  useEffect(() => {
-    if (!isVisible) {
-      return;
-    }
-
-    const reaction =
-      TEAM_DOT_REACTIONS[activeMember % TEAM_DOT_REACTIONS.length];
-
-    window.dispatchEvent(
-      new CustomEvent("dot:team-member-change", {
-        detail: {
-          index: activeMember,
-          name: current.name,
-          role: current.role,
-          thought: reaction.thought,
-          animation: reaction.animation,
-          isDot: Boolean(current.isDot),
-        },
-      })
-    );
-  }, [activeMember, current.isDot, current.name, current.role, isVisible]);
 
   /* =======================================================
      NAVIGATION
@@ -361,18 +320,26 @@ export function TeamShowcase() {
       }}
     >
       {/* =================================================
-          HEADER
+          HEADER (CENTERED CLEAR OF BRAND & RIGHT NAV)
          ================================================= */}
       <div
         className="
           relative
           z-20
-          pt-10
-          pb-8
-          md:pt-12
-          md:pb-10
-          lg:pt-14
-          lg:pb-8
+          mx-auto
+          flex
+          w-full
+          max-w-[1000px]
+          flex-col
+          items-center
+          px-4
+          pr-[72px]
+          pt-14
+          pb-3
+          text-center
+          md:px-24
+          md:pt-[70px]
+          md:pb-4
         "
       >
         <p
@@ -392,21 +359,19 @@ export function TeamShowcase() {
         <h2
           className="
             mt-2
-            max-w-[560px]
+            max-w-[1000px]
             font-sora
-            text-[42px]
+            text-[clamp(36px,4.5vw,62px)]
             font-bold
-            leading-[0.95]
-            tracking-[-0.06em]
+            leading-[1.0]
+            tracking-[-0.05em]
             text-[#171717]
-            sm:text-[48px]
-            md:text-[54px]
-            xl:text-[58px]
           "
         >
-          People behind
-          <br />
-          The Dot.
+          People behind{" "}
+          <span className="font-editorial font-normal italic tracking-[-0.03em]">
+            The Dot.
+          </span>
         </h2>
       </div>
 
@@ -461,38 +426,6 @@ export function TeamShowcase() {
               xl:max-w-[360px]
             "
           >
-            {/* DOT rests to the left of the portrait for human members. */}
-            <span
-              data-dot-team-home
-              aria-hidden="true"
-              className="
-                pointer-events-none
-                absolute
-                left-[-116px]
-                top-[58%]
-                z-40
-                h-px
-                w-px
-              "
-            />
-
-            {/* When DOT itself is selected it moves here and enlarges. */}
-            <span
-              data-dot-team-center
-              aria-hidden="true"
-              className="
-                pointer-events-none
-                absolute
-                left-1/2
-                top-1/2
-                z-40
-                h-px
-                w-px
-                -translate-x-1/2
-                -translate-y-1/2
-              "
-            />
-
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
               <motion.div
                 key={current.name}
@@ -528,7 +461,9 @@ export function TeamShowcase() {
                     sizes="(max-width: 1024px) 90vw, 360px"
                   />
                 ) : (
-                  <div className="absolute inset-0 bg-[#F7F7F3]" />
+                  <div className="absolute inset-0 flex items-center justify-center bg-[#F7F7F3]">
+                    <GrokBot animation="excited" playing loop size={140} />
+                  </div>
                 )}
               </motion.div>
             </AnimatePresence>

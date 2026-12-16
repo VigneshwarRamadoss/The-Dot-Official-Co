@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { BrandMark } from "./BrandMark";
 import { Button } from "./Button";
 
 interface MobileMenuProps {
@@ -27,8 +28,8 @@ export function MobileMenu({ isOpen, onClose }: MobileMenuProps) {
     <div className="fixed inset-0 z-50 bg-[#F5F5F5] flex flex-col justify-between p-6 md:hidden animate-in fade-in duration-200">
       {/* Top Header */}
       <div className="flex items-center justify-between">
-        <Link href="/" onClick={onClose} className="font-sora text-sm font-bold tracking-widest text-[#040404]">
-          THE DOT
+        <Link href="/" onClick={onClose}>
+          <BrandMark tone="light" />
         </Link>
         <button
           onClick={onClose}

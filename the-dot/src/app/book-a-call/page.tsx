@@ -3,7 +3,7 @@ import { Footer } from "@/components/Footer";
 
 export default function BookACallPage() {
   return (
-    <main className="min-h-screen flex flex-col bg-[#F5F5F5] text-[#040404]">
+    <main className="min-h-svh flex flex-col bg-black text-white">
       <ContactEnquiryForm />
       <Footer />
     </main>

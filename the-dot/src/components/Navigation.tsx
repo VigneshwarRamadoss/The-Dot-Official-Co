@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
 import { markSkipPreloader } from "@/lib/transition-state";
+import { BrandMark } from "./BrandMark";
 import { NavigationTrigger } from "./NavigationTrigger";
 import { FullscreenMenu } from "./FullscreenMenu";
 
@@ -26,6 +26,11 @@ export function Navigation() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [homeSection, setHomeSection] = useState("hero");
   const [homeNavReady, setHomeNavReady] = useState(false);
+  const [surfaceTone, setSurfaceTone] = useState<"light" | "dark">(() =>
+    pathname.startsWith("/contact") || pathname === "/book-a-call"
+      ? "dark"
+      : "light"
+  );
 
   const activeSection =
     pathname === "/" ? homeSection : getSectionFromPath(pathname);
@@ -34,11 +39,56 @@ export function Navigation() {
     pathname === "/book-a-call" || pathname.startsWith("/contact");
 
   useEffect(() => {
+    let rafId: number | null = null;
+    let activeScroller: HTMLElement | null = null;
+
+    const computeSurfaceTone = () => {
+      rafId = null;
+
+      if (pathname.startsWith("/contact") || pathname === "/book-a-call") {
+        setSurfaceTone("dark");
+        return;
+      }
+
+      if (typeof document === "undefined") return;
+
+      const sampleX = Math.min(72, window.innerWidth * 0.25);
+      const sampleY = 36;
+      const stack = document.elementsFromPoint(sampleX, sampleY);
+
+      for (const el of stack) {
+        if (el.closest("header")) continue;
+        const themed = el.closest<HTMLElement>("[data-header-theme]");
+        if (themed) {
+          const theme = themed.dataset.headerTheme === "dark" ? "dark" : "light";
+          setSurfaceTone(theme);
+          return;
+        }
+      }
+
+      setSurfaceTone("light");
+    };
+
+    const scheduleCheck = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(computeSurfaceTone);
+    };
+
+    const bindScroller = () => {
+      activeScroller?.removeEventListener("scroll", scheduleCheck);
+      activeScroller = document.querySelector<HTMLElement>(
+        '[data-scene-scroll][data-active="true"]'
+      );
+      activeScroller?.addEventListener("scroll", scheduleCheck, { passive: true });
+      scheduleCheck();
+    };
+
     const handleSectionChange = (event: Event) => {
       const detail = (event as CustomEvent<{ section: string }>).detail;
       if (detail?.section) {
         setHomeSection(detail.section);
       }
+      window.requestAnimationFrame(bindScroller);
     };
 
     const handleHomeNavReady = (event: Event) => {
@@ -46,18 +96,24 @@ export function Navigation() {
       setHomeNavReady(Boolean(detail?.ready));
     };
 
+    bindScroller();
+    window.addEventListener("scroll", scheduleCheck, { passive: true });
+    window.addEventListener("resize", scheduleCheck, { passive: true });
     window.addEventListener("dot:section-change", handleSectionChange);
     window.addEventListener("dot:home-nav-ready", handleHomeNavReady);
 
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      activeScroller?.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("scroll", scheduleCheck);
+      window.removeEventListener("resize", scheduleCheck);
       window.removeEventListener("dot:section-change", handleSectionChange);
       window.removeEventListener("dot:home-nav-ready", handleHomeNavReady);
     };
-  }, []);
+  }, [pathname]);
 
   const handleSelectSection = (id: string) => {
     if (pathname === "/") {
-      setHomeSection(id);
       if (typeof window !== "undefined") {
         window.dispatchEvent(
           new CustomEvent("dot:navigate-section", {
@@ -121,33 +177,9 @@ export function Navigation() {
               event.preventDefault();
               handleSelectSection("hero");
             }}
-            className="
-              inline-flex
-              items-center
-              gap-2
-
-              font-sora
-              text-[15px]
-              font-bold
-
-              tracking-[0.2em]
-
-              text-[#040404]
-
-              transition-opacity
-
-              hover:opacity-75
-            "
+            className="inline-flex items-center transition-opacity hover:opacity-75"
           >
-            <Image
-              src="/brand/the-dot-mark.svg.svg"
-              alt=""
-              width={20}
-              height={20}
-              aria-hidden="true"
-              className="h-[20px] w-[20px] shrink-0"
-            />
-            <span>THE DOT</span>
+            <BrandMark tone={surfaceTone} />
           </Link>
 
           {triggerVisible && (

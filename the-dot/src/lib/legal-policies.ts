@@ -1,27 +1,57 @@
+export type LegalPolicyKey = "privacy" | "terms" | "cookies";
+
+export interface LegalTable {
+  caption: string;
+  columns: string[];
+  rows: string[][];
+}
+
 export interface LegalSection {
   id: string;
   heading: string;
   paragraphs?: string[];
   bullets?: string[];
+  table?: LegalTable;
+  closingParagraphs?: string[];
 }
 
 export interface LegalPolicyData {
+  key: LegalPolicyKey;
   title: string;
   lastUpdated: string;
-  otherPolicies: Array<{
-    label: string;
-    href: string;
-  }>;
   sections: LegalSection[];
 }
 
+export const LEGAL_POLICY_LINKS: Array<{
+  key: LegalPolicyKey;
+  label: string;
+  shortLabel: string;
+  href: string;
+}> = [
+  {
+    key: "privacy",
+    label: "Privacy Policy",
+    shortLabel: "Privacy",
+    href: "/privacy-policy",
+  },
+  {
+    key: "terms",
+    label: "Terms & Conditions",
+    shortLabel: "Terms",
+    href: "/terms-and-conditions",
+  },
+  {
+    key: "cookies",
+    label: "Cookie Policy",
+    shortLabel: "Cookies",
+    href: "/cookie-policy",
+  },
+];
+
 export const PRIVACY_POLICY_DATA: LegalPolicyData = {
+  key: "privacy",
   title: "Privacy Policy",
   lastUpdated: "December 11, 2026",
-  otherPolicies: [
-    { label: "Terms & Conditions", href: "/terms-and-conditions" },
-    { label: "Cookie Policy", href: "/cookie-policy" },
-  ],
   sections: [
     {
       id: "introduction",
@@ -33,12 +63,28 @@ export const PRIVACY_POLICY_DATA: LegalPolicyData = {
     {
       id: "information-we-collect",
       heading: "2. Information We Collect",
-      bullets: [
-        "Personal information: full name, email address and phone number.",
-        "Business information: company or organisation name, business website or social media links, industry or business category and professional designation, if provided.",
-        "Project information: services of interest, project requirements and descriptions, budget expectations if provided, and reference images, documents or attachments voluntarily shared with us.",
-        "Technical information: basic information necessary for website operation, security and troubleshooting, which may include browser type and version, device information, operating system, IP address, server logs and error logs.",
-      ],
+      table: {
+        caption: "Categories of information collected by The Dot",
+        columns: ["Information category", "Information collected"],
+        rows: [
+          [
+            "Personal information",
+            "Full name, email address and phone number.",
+          ],
+          [
+            "Business information",
+            "Company or organisation name, business website or social media links, industry or business category and professional designation, if provided.",
+          ],
+          [
+            "Project information",
+            "Services of interest, project requirements and descriptions, budget expectations if provided, and reference images, documents or attachments voluntarily shared with us.",
+          ],
+          [
+            "Technical information",
+            "Basic information necessary for website operation, security and troubleshooting, which may include browser type and version, device information, operating system, IP address, server logs and error logs.",
+          ],
+        ],
+      },
     },
     {
       id: "how-we-collect-information",
@@ -48,6 +94,8 @@ export const PRIVACY_POLICY_DATA: LegalPolicyData = {
         "Direct email communications and phone conversations.",
         "Social media interactions.",
         "Information voluntarily shared during meetings and project discussions.",
+      ],
+      closingParagraphs: [
         "We do not currently use WhatsApp as an official website enquiry submission channel.",
       ],
     },
@@ -60,6 +108,8 @@ export const PRIVACY_POLICY_DATA: LegalPolicyData = {
         "Communicating about potential and ongoing projects.",
         "Delivering our creative, technology and digital services and providing customer support.",
         "Maintaining business correspondence and records, improving our website and services, and meeting applicable legal and regulatory requirements.",
+      ],
+      closingParagraphs: [
         "We do not currently conduct promotional email or WhatsApp marketing campaigns using website enquiry information. If we introduce marketing communications in the future, we will provide an appropriate opportunity to opt in.",
       ],
     },
@@ -101,8 +151,17 @@ export const PRIVACY_POLICY_DATA: LegalPolicyData = {
     {
       id: "your-privacy-rights",
       heading: "10. Your Privacy Rights",
-      paragraphs: [
-        "Subject to applicable laws, you may have the right to request information about how your personal information is handled, request access to your personal information, request correction of inaccurate information, request deletion where applicable, withdraw consent where processing is based on consent, and raise concerns or complaints about the handling of your information. To exercise these rights, please contact us through our official email address. We will review and respond to requests in accordance with applicable laws.",
+      paragraphs: ["Subject to applicable laws, you may have the right to:"],
+      bullets: [
+        "Request information about how your personal information is handled.",
+        "Request access to your personal information.",
+        "Request correction of inaccurate information.",
+        "Request deletion where applicable.",
+        "Withdraw consent where processing is based on consent.",
+        "Raise concerns or complaints about the handling of your information.",
+      ],
+      closingParagraphs: [
+        "To exercise these rights, please contact us through our official email address. We will review and respond to requests in accordance with applicable laws.",
       ],
     },
     {
@@ -130,12 +189,9 @@ export const PRIVACY_POLICY_DATA: LegalPolicyData = {
 };
 
 export const TERMS_AND_CONDITIONS_DATA: LegalPolicyData = {
+  key: "terms",
   title: "Terms & Conditions",
   lastUpdated: "December 11, 2026",
-  otherPolicies: [
-    { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Cookie Policy", href: "/cookie-policy" },
-  ],
   sections: [
     {
       id: "introduction",
@@ -279,12 +335,9 @@ export const TERMS_AND_CONDITIONS_DATA: LegalPolicyData = {
 };
 
 export const COOKIE_POLICY_DATA: LegalPolicyData = {
+  key: "cookies",
   title: "Cookie Policy",
   lastUpdated: "December 11, 2026",
-  otherPolicies: [
-    { label: "Privacy Policy", href: "/privacy-policy" },
-    { label: "Terms & Conditions", href: "/terms-and-conditions" },
-  ],
   sections: [
     {
       id: "introduction",
@@ -303,12 +356,32 @@ export const COOKIE_POLICY_DATA: LegalPolicyData = {
     {
       id: "types-of-cookies",
       heading: "3. Types of Cookies",
-      bullets: [
-        "Essential cookies: Necessary for basic website functionality, security and navigation. They may support website functionality, security and fraud prevention, form submission, session management and basic technical operations.",
-        "Performance and analytics cookies: May help understand website traffic, popular pages, visitor interactions, website performance and technical errors. The Dot does not currently intentionally use third-party analytics platforms.",
-        "Functional cookies: May remember user preferences and improve website usability, such as interface preferences or settings.",
-        "Advertising and marketing cookies: May be used to understand advertising effectiveness or support relevant promotional campaigns. The Dot does not currently use advertising or marketing cookies for promotional tracking.",
-      ],
+      table: {
+        caption: "Cookie classifications and current usage disclosure",
+        columns: ["Cookie category", "Purpose", "Current usage"],
+        rows: [
+          [
+            "Essential",
+            "Necessary for basic website functionality, security and navigation. They may support website functionality, security and fraud prevention, form submission, session management and basic technical operations.",
+            "May be used where necessary for basic website operation, security and performance.",
+          ],
+          [
+            "Performance and analytics",
+            "May help understand website traffic, popular pages, visitor interactions, website performance and technical errors.",
+            "Not currently intentionally used. The Dot does not currently intentionally use third-party analytics platforms; analytics may be introduced in the future with appropriate notice and consent options where required.",
+          ],
+          [
+            "Functional",
+            "May remember user preferences and improve website usability, such as interface preferences or settings.",
+            "May be used if interface preference or usability storage is implemented.",
+          ],
+          [
+            "Advertising and marketing",
+            "May be used to understand advertising effectiveness or support relevant promotional campaigns.",
+            "Not currently used for promotional tracking.",
+          ],
+        ],
+      },
     },
     {
       id: "how-we-currently-use-cookies",

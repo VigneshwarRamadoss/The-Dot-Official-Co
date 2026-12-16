@@ -1,69 +1,10 @@
 "use client";
 
-import { useEffect, useRef } from "react";
 import { Button } from "./Button";
 
 export function ContactCTA() {
-  const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const section = sectionRef.current;
-
-    if (!section) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        window.dispatchEvent(
-          new CustomEvent("dot:contact-visible", {
-            detail: {
-              visible:
-                entry.isIntersecting &&
-                entry.intersectionRatio >= 0.35,
-            },
-          })
-        );
-      },
-      {
-        threshold: [0, 0.2, 0.35, 0.6],
-      }
-    );
-
-    observer.observe(section);
-
-    return () => {
-      observer.disconnect();
-
-      window.dispatchEvent(
-        new CustomEvent("dot:contact-visible", {
-          detail: {
-            visible: false,
-          },
-        })
-      );
-    };
-  }, []);
-
-  const handleCTAHover = (
-    active: boolean
-  ) => {
-    window.dispatchEvent(
-      new CustomEvent(
-        "dot:contact-cta-hover",
-        {
-          detail: {
-            active,
-            thought: active
-              ? "Messy is fine. Start with the problem."
-              : "Tell me what you're trying to build.",
-          },
-        }
-      )
-    );
-  };
-
   return (
     <section
-      ref={sectionRef}
       id="contact"
       className="
         mx-auto
@@ -284,12 +225,6 @@ export function ContactCTA() {
 
                 shrink-0
               "
-              onPointerEnter={() =>
-                handleCTAHover(true)
-              }
-              onPointerLeave={() =>
-                handleCTAHover(false)
-              }
             >
               <Button
                 href="/book-a-call"

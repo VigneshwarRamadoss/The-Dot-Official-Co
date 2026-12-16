@@ -4,9 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { useReducedMotion } from "motion/react";
+import { useSafeReducedMotion } from "@/lib/use-safe-reduced-motion";
 
 import { markSkipPreloader } from "@/lib/transition-state";
+import { Button } from "./Button";
 
 const SERVICE_LINKS = [
   "Web & App Development",
@@ -101,7 +102,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
 
   const pathname = usePathname();
   const router = useRouter();
-  const reducedMotion = Boolean(useReducedMotion());
+  const reducedMotion = useSafeReducedMotion();
 
   const [topVisible, setTopVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -248,7 +249,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
   };
 
   const handleRouteClick = (
-    event: MouseEvent<HTMLAnchorElement>,
+    event: MouseEvent<HTMLElement>,
     href: string
   ) => {
     if (pathname === href) return;
@@ -268,6 +269,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
   return (
     <footer
       ref={footerRef}
+      data-header-theme="dark"
       className={`relative w-full bg-black text-white ${
         parallaxReveal ? "z-10" : "z-20"
       } ${
@@ -378,30 +380,15 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
 
           {/* 4. CONTACT US CTA (300ms) */}
           <div style={getStaggerStyle(300)} className="mt-6 w-full sm:w-auto">
-            <Link
+            <Button
               href="/contact"
+              variant="darkContext"
+              showArrow={false}
               onClick={(event) => handleRouteClick(event, "/contact")}
-              className="
-                inline-flex
-                w-full
-                items-center
-                justify-center
-                rounded-full
-                bg-white
-                px-8
-                py-3.5
-                font-sora
-                text-[14px]
-                font-semibold
-                text-[#181818]
-                transition-colors
-                duration-200
-                hover:bg-white/90
-                sm:w-auto
-              "
+              className="w-full px-8 py-3.5 sm:w-auto"
             >
               Contact Us
-            </Link>
+            </Button>
           </div>
         </div>
 
@@ -436,15 +423,16 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
             willChange: reducedMotion ? undefined : "transform, opacity",
           }}
         >
-          {/* THREE CONTENT-SIZED COLUMNS WITH EQUAL GAPS */}
+          {/* FOUR CONTENT-SIZED COLUMNS WITH EQUAL GAPS ON DESKTOP */}
           <div
             className="
               grid
-              grid-cols-1
+              grid-cols-2
               items-start
-              gap-6
+              gap-x-6
+              gap-y-5
               text-left
-              min-[900px]:grid-cols-[max-content_max-content_max-content]
+              min-[900px]:grid-cols-[repeat(4,max-content)]
               min-[900px]:justify-between
               min-[900px]:gap-y-0
             "
@@ -463,12 +451,14 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                       className="
                         inline-block
                         font-sora
-                        text-[15px]
+                        text-[13.5px]
                         leading-[1.4]
                         text-white/85
                         transition-colors
                         duration-200
                         hover:text-white
+                        sm:text-[14.5px]
+                        min-[900px]:text-[15px]
                       "
                     >
                       {service}
@@ -488,7 +478,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                   <Link
                     href="/#work"
                     onClick={(event) => handleSectionClick(event, "work")}
-                    className="inline-block font-sora text-[15px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white"
+                    className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white sm:text-[14.5px] min-[900px]:text-[15px]"
                   >
                     Works
                   </Link>
@@ -497,7 +487,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                   <Link
                     href="/#team"
                     onClick={(event) => handleSectionClick(event, "team")}
-                    className="inline-block font-sora text-[15px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white"
+                    className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white sm:text-[14.5px] min-[900px]:text-[15px]"
                   >
                     Team
                   </Link>
@@ -506,7 +496,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                   <Link
                     href="/#services"
                     onClick={(event) => handleSectionClick(event, "services")}
-                    className="inline-block font-sora text-[15px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white"
+                    className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white sm:text-[14.5px] min-[900px]:text-[15px]"
                   >
                     Services
                   </Link>
@@ -515,7 +505,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                   <Link
                     href="/contact"
                     onClick={(event) => handleRouteClick(event, "/contact")}
-                    className="inline-block font-sora text-[15px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white"
+                    className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white sm:text-[14.5px] min-[900px]:text-[15px]"
                   >
                     Contact
                   </Link>
@@ -540,12 +530,14 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                         items-center
                         gap-2.5
                         font-sora
-                        text-[15px]
+                        text-[13.5px]
                         leading-[1.4]
                         text-white/85
                         transition-colors
                         duration-200
                         hover:text-white
+                        sm:text-[14.5px]
+                        min-[900px]:text-[15px]
                       "
                     >
                       {item.icon}
@@ -553,6 +545,38 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                     </a>
                   </li>
                 ))}
+              </ul>
+            </div>
+
+            {/* CONTACT */}
+            <div>
+              <h3 className="font-sora text-[12px] font-semibold uppercase leading-none tracking-[0.12em] text-white/55">
+                CONTACT
+              </h3>
+              <ul className="mt-4 space-y-[12px]">
+                <li>
+                  <a
+                    href="mailto:admin@thedot.in"
+                    className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm sm:text-[14.5px] min-[900px]:text-[15px]"
+                  >
+                    admin@thedot.in
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://thedotco.in"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm sm:text-[14.5px] min-[900px]:text-[15px]"
+                  >
+                    thedotco.in
+                  </a>
+                </li>
+                <li>
+                  <span className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 sm:text-[14.5px] min-[900px]:text-[15px]">
+                    Chennai, Tamil Nadu, India
+                  </span>
+                </li>
               </ul>
             </div>
           </div>

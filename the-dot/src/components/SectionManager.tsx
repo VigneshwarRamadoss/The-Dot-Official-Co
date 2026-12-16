@@ -9,6 +9,9 @@ import {
 } from "react";
 
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+
+gsap.registerPlugin(ScrollTrigger);
 
 import {
   isPreloaderSkipped,
@@ -251,6 +254,12 @@ export function SectionManager() {
         }
       );
 
+      destination.scrollTop = 0;
+
+      window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+      });
+
       return;
     }
 
@@ -299,6 +308,8 @@ export function SectionManager() {
           scale: 0.99,
         }
       );
+
+      destination.scrollTop = 0;
     });
 
     timeline.to(
@@ -314,9 +325,32 @@ export function SectionManager() {
 
         ease:
           "power3.out",
+
+        onComplete: () => {
+          ScrollTrigger.refresh();
+        },
       }
     );
   }, []);
+
+  useEffect(() => {
+    const handleHashChange = () => {
+      const hash = window.location.hash.replace("#", "");
+      if (["hero", "services", "work", "team"].includes(hash)) {
+        markSkipPreloader();
+        setPreloaderComplete(true);
+        setHeroMenuReady(true);
+        navigateToSection(hash);
+      } else if (!hash) {
+        navigateToSection("hero");
+      }
+    };
+
+    window.addEventListener("hashchange", handleHashChange);
+    return () => {
+      window.removeEventListener("hashchange", handleHashChange);
+    };
+  }, [navigateToSection]);
 
   useEffect(() => {
     const handleNavigateEvent = (event: Event) => {

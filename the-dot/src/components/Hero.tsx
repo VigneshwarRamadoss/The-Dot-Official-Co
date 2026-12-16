@@ -6,8 +6,9 @@ import {
   useState,
 } from "react";
 
-import Link from "next/link";
 import gsap from "gsap";
+
+import { Button } from "./Button";
 
 import {
   isPreloaderSkipped,
@@ -1117,75 +1118,14 @@ export function Hero({
               gap-3
             "
           >
-            <Link
+            <Button
               href="/contact"
+              variant="primary"
               onClick={() => markSkipPreloader()}
-              className="
-                group
-
-                inline-flex
-                items-center
-
-                gap-5
-
-                rounded-full
-
-                bg-brand
-
-                py-[7px]
-                pl-6
-                pr-[7px]
-
-                font-sora
-
-                text-[11px]
-                font-semibold
-
-                uppercase
-
-                tracking-[0.15em]
-
-                text-white
-
-                transition-all
-                duration-300
-
-                hover:bg-accent
-
-                md:text-[12px]
-              "
+              className="px-7 py-[17px] text-[11px] uppercase tracking-[0.15em] md:text-[12px]"
             >
-              <span>
-                Start a Project
-              </span>
-
-              <span
-                aria-hidden="true"
-                className="
-                  grid
-
-                  h-10
-                  w-10
-
-                  place-items-center
-
-                  rounded-full
-
-                  bg-white
-
-                  text-[17px]
-                  text-brand
-
-                  transition-transform
-                  duration-300
-
-                  group-hover:translate-x-[2px]
-                  group-hover:-translate-y-[2px]
-                "
-              >
-                ↗
-              </span>
-            </Link>
+              Start a Project
+            </Button>
 
             <a
               href="#work"
