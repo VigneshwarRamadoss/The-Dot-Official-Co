@@ -2,6 +2,7 @@
 
 import {
   Suspense,
+  useEffect,
   useMemo,
   useRef,
 } from "react";
@@ -13,6 +14,8 @@ import {
 
 import {
   ContactShadows,
+  Environment,
+  Lightformer,
   useGLTF,
 } from "@react-three/drei";
 
@@ -43,7 +46,7 @@ function RobotModel({
 
   const { scene } =
     useGLTF(
-      "/about/robot/robot.glb"
+      "/about/robot/robot-polished.glb"
     );
 
   /*
@@ -51,18 +54,12 @@ function RobotModel({
    * NORMALIZE THE GLB
    * =======================================================
    *
-   * Previously the model was manually scaled to 1.75.
-   *
-   * That made the robot much larger than the camera view.
-   *
-   * Now we:
-   *
    * 1. clone the GLB
-   * 2. measure it
-   * 3. centre it
-   * 4. automatically scale it to a predictable height
+   * 2. disable low-res direct shadow maps (ContactShadows owns grounding)
+   * 3. measure, centre and scale to a predictable height
    *
-   * This works even if the GLB dimensions change later.
+   * Crease-aware smooth normals and physically based finishes are
+   * baked directly into robot-polished.glb.
    */
 
   const normalizedModel =
@@ -75,7 +72,8 @@ function RobotModel({
       );
 
       /*
-       * Enable shadows.
+       * ContactShadows uses its own depth pass. Avoid low-resolution
+       * self-shadow maps on the small, glossy curved surfaces.
        */
 
       object.traverse(
@@ -85,10 +83,10 @@ function RobotModel({
             THREE.Mesh
           ) {
             child.castShadow =
-              true;
+              false;
 
             child.receiveShadow =
-              true;
+              false;
 
             /*
              * Clone materials so we're not
@@ -165,6 +163,37 @@ function RobotModel({
       };
     }, [scene]);
 
+  /*
+   * Release cloned materials when unmounting cleanly.
+   */
+
+  useEffect(() => {
+    const object =
+      normalizedModel.object;
+
+    return () => {
+      object.traverse((child) => {
+        if (
+          child instanceof
+          THREE.Mesh
+        ) {
+          if (
+            Array.isArray(
+              child.material
+            )
+          ) {
+            child.material.forEach(
+              (material) =>
+                material.dispose()
+            );
+          } else {
+            child.material.dispose();
+          }
+        }
+      });
+    };
+  }, [normalizedModel]);
+
   /* =======================================================
      ALIVE MOTION
      ======================================================= */
@@ -221,66 +250,60 @@ function RobotModel({
         1;
 
       switch (mode) {
-  /*
-   * Facing visitor.
-   */
-  case "intro":
-    targetRotationY = 0;
-    targetY = 0;
-    break;
+        /*
+         * Facing visitor.
+         */
+        case "intro":
+          targetRotationY = 0;
+          targetY = 0;
+          break;
 
-  /*
-   * Robot sits on left and looks
-   * toward the right-side content.
-   */
-  case "story-1":
-    targetRotationY = 0.42;
-    targetY = 0;
-    break;
+        /*
+         * Robot sits on left and looks
+         * toward the right-side content.
+         */
+        case "story-1":
+          targetRotationY = 0.42;
+          targetY = 0;
+          break;
 
-  /*
-   * Tiny posture change.
-   */
-  case "story-2":
-    targetRotationY = 0.3;
-    targetX = 0.025;
-    targetY = -0.015;
-    break;
+        /*
+         * Tiny posture change.
+         */
+        case "story-2":
+          targetRotationY = 0.3;
+          targetX = 0.025;
+          targetY = -0.015;
+          break;
 
-  /*
-   * Another subtle reaction.
-   */
-  case "story-3":
-    targetRotationY = 0.5;
-    targetX = -0.02;
-    targetY = 0.01;
-    break;
+        /*
+         * Another subtle reaction.
+         */
+        case "story-3":
+          targetRotationY = 0.5;
+          targetX = -0.02;
+          targetY = 0.01;
+          break;
 
-  /*
-   * Turn away for goodbye.
-   */
-  case "exit":
-    targetRotationY = -Math.PI;
-    targetY = 0;
-    scaleMultiplier = 0.98;
-    break;
-}
+        /*
+         * Turn away for goodbye.
+         */
+        case "exit":
+          targetRotationY = -Math.PI;
+          targetY = 0;
+          scaleMultiplier = 0.98;
+          break;
+      }
 
       /*
        * Frame-rate independent smoothing.
        */
 
-      const d =
-        Math.min(
-          delta,
-          1 / 30
-        );
-
       const smoothing =
         1 -
         Math.pow(
           0.0008,
-          d
+          delta
         );
 
       group.position.x =
@@ -349,6 +372,9 @@ function RobotModel({
   return (
     <group
       ref={groupRef}
+      scale={
+        normalizedModel.scale
+      }
     >
       <primitive
         object={
@@ -384,12 +410,7 @@ export function RobotScene3D({
       */}
 
       <Canvas
-        shadows
-
-        dpr={[
-          1,
-          2,
-        ]}
+        dpr={[1.25, 2]}
 
         camera={{
           position: [
@@ -425,64 +446,47 @@ export function RobotScene3D({
               LIGHTING
              ============================================= */}
 
-          <hemisphereLight
-            args={[
-              "#ffffff",
-              "#e8e4e2",
-              2.1,
-            ]}
-          />
+          {/* Offline studio reflection rig: no downloads, HDRI or new deps. */}
+          <Environment
+            background={false}
+            resolution={256}
+            frames={1}
+            environmentIntensity={0.8}
+          >
+            <Lightformer
+              form="rect"
+              color="#ffffff"
+              intensity={2.0}
+              position={[3, 4, 5]}
+              scale={[4, 5, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              color="#f3f6ff"
+              intensity={1.25}
+              position={[-4, 2, 2]}
+              scale={[3, 6, 1]}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              color="#fff1e8"
+              intensity={1.75}
+              position={[0, 5, -4]}
+              scale={[5, 2, 1]}
+              target={[0, 0, 0]}
+            />
+          </Environment>
 
-          <directionalLight
-            position={[
-              4,
-              6,
-              5,
-            ]}
-            intensity={
-              3
-            }
-            castShadow
-          />
-
-          <directionalLight
-            position={[
-              -4,
-              2,
-              3,
-            ]}
-            intensity={
-              1.15
-            }
-          />
-
-          {/*
-            Warm rim light works with the
-            robot's brown / rose accents.
-          */}
-
+          {/* Soft product lighting, with a restrained warm rim. */}
+          <hemisphereLight args={["#ffffff", "#e8e4e2", 0.65]} />
+          <directionalLight position={[4, 6, 5]} intensity={1.6} />
+          <directionalLight position={[-4, 2, 3]} intensity={0.55} />
           <pointLight
-            position={[
-              -3,
-              2,
-              -2,
-            ]}
-            intensity={
-              1.5
-            }
+            position={[-3, 2, -2]}
+            intensity={0.9}
             color="#C89588"
-          />
-
-          <pointLight
-            position={[
-              3,
-              1,
-              2,
-            ]}
-            intensity={
-              0.75
-            }
-            color="#FFFFFF"
           />
 
           {/* ROBOT */}
@@ -494,8 +498,6 @@ export function RobotScene3D({
           {/* FLOOR SHADOW */}
 
           <ContactShadows
-            frames={1}
-
             position={[
               0,
               -1.62,
@@ -508,7 +510,9 @@ export function RobotScene3D({
 
             scale={4}
 
-            blur={2.6}
+            blur={2.8}
+
+            resolution={512}
 
             far={4}
 
@@ -525,5 +529,5 @@ export function RobotScene3D({
  */
 
 useGLTF.preload(
-  "/about/robot/robot.glb"
+  "/about/robot/robot-polished.glb"
 );

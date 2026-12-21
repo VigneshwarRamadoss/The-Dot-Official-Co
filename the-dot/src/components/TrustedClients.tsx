@@ -162,58 +162,46 @@ export function TrustedClients() {
         border-y
         border-black/[0.06]
         bg-white
-        px-6
-        py-20
+        py-10
+        pl-6
+        pr-16
         text-brand
+        sm:pr-20
         md:px-12
-        md:py-28
+        md:py-14
+        md:pr-28
       "
     >
-      {/* HEADER */}
+      {/* ROW 1: COMPACT LEFT-ALIGNED SINGLE-LINE HEADING */}
       <div
         className="
           mx-auto
-          mb-14
+          mb-6
           w-full
           max-w-[1440px]
-          md:mb-16
+          md:mb-8
         "
       >
-        <p
-          className="
-            font-sora
-            text-[10px]
-            font-semibold
-            uppercase
-            tracking-[0.2em]
-            text-text-muted
-            md:text-[11px]
-          "
-        >
-          Trusted clients
-        </p>
-
         <h2
           className="
-            mt-2
-            max-w-[530px]
             font-sora
-            text-[36px]
+            text-[26px]
             font-bold
-            leading-[0.94]
-            tracking-[-0.055em]
+            leading-[1.08]
+            tracking-[-0.04em]
             text-brand
-            sm:text-[42px]
-            md:text-[48px]
-            lg:text-[54px]
+            sm:text-[30px]
+            md:whitespace-nowrap
+            md:text-[36px]
+            lg:text-[40px]
           "
         >
           Teams we move with.
         </h2>
       </div>
 
-      {/* MARQUEE */}
-      <div className="client-marquee mx-auto max-w-[1440px] py-3">
+      {/* ROW 2: CONTINUOUS CLIENT MARQUEE */}
+      <div className="client-marquee mx-auto max-w-[1440px] py-2">
         <div className="client-marquee-track gap-6 md:gap-10">
           {marqueeClients.map((client, idx) => {
             const clientIndex = idx % clients.length;

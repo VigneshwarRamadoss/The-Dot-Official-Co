@@ -199,6 +199,7 @@ html.is-preloading body {
    ========================================================= */
 
 @media (min-width: 1024px) {
+
   .custom-cursor-active,
   .custom-cursor-active a,
   .custom-cursor-active button,
@@ -214,24 +215,20 @@ html.is-preloading body {
 
 .glow-pink-blue {
   background:
-    radial-gradient(
-      circle at 30% 50%,
+    radial-gradient(circle at 30% 50%,
       rgba(71, 43, 42, 0.42) 0%,
       rgba(51, 53, 62, 0.28) 55%,
-      rgba(255, 255, 255, 0) 100%
-    );
+      rgba(255, 255, 255, 0) 100%);
 
   filter: blur(36px);
 }
 
 .glow-contact {
   background:
-    radial-gradient(
-      circle at 70% 50%,
+    radial-gradient(circle at 70% 50%,
       rgba(71, 43, 42, 0.5) 0%,
       rgba(30, 18, 18, 0.32) 48%,
-      transparent 76%
-    );
+      transparent 76%);
 
   filter: blur(44px);
 }
@@ -249,22 +246,18 @@ html.is-preloading body {
   overflow: hidden;
 
   -webkit-mask-image:
-    linear-gradient(
-      to right,
+    linear-gradient(to right,
       transparent 0%,
       black 8%,
       black 92%,
-      transparent 100%
-    );
+      transparent 100%);
 
   mask-image:
-    linear-gradient(
-      to right,
+    linear-gradient(to right,
       transparent 0%,
       black 8%,
       black 92%,
-      transparent 100%
-    );
+      transparent 100%);
 }
 
 .client-marquee-track {
@@ -276,10 +269,7 @@ html.is-preloading body {
   will-change: transform;
 
   animation:
-    client-marquee
-    28s
-    linear
-    infinite;
+    client-marquee 28s linear infinite;
 }
 
 .client-marquee:hover .client-marquee-track {

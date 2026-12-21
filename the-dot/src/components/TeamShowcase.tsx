@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, type PanInfo } from "motion/react";
-import { GrokBot } from "./mascot/GrokBot";
 
 interface TeamSocial {
   label: "LinkedIn" | "Instagram" | "GitHub";
@@ -12,12 +11,11 @@ interface TeamSocial {
 
 interface TeamMember {
   name: string;
-  role: string;
-  image: string | null;
+  role: "Founder" | "Co-Founder";
+  image: string;
   description: string;
   socials?: TeamSocial[];
-  detailedBio?: string;
-  isDot: boolean;
+  detailedBio: string;
 }
 
 /* =========================================================
@@ -57,7 +55,6 @@ What you get:
 The result: Less technical debt. Fewer vulnerabilities. A codebase your future team will thank you for.
 
 That's a rare combination. If you need it — let's talk.`,
-    isDot: false,
   },
   {
     name: "Vigneshwar",
@@ -96,7 +93,6 @@ What you get:
 The result: A tighter funnel. More activations. More revenue.
 
 If your onboarding or checkout isn't converting the way it should — that's a fixable problem. Let's fix it.`,
-    isDot: false,
   },
   {
     name: "Subash Chandra Bose",
@@ -121,19 +117,68 @@ What you get:
 The result: A business that looks like it has already won.
 
 If your brand isn't doing the selling before you open your mouth — that's the problem I solve.`,
-    isDot: false,
-  },
-  {
-    name: "DOT",
-    role: "Unofficial Team Member",
-    image: null,
-    description:
-      "Resident observer, menu guide and self-appointed morale officer. Usually appears wherever the website needs a little personality.",
-    isDot: true,
   },
 ];
 
 const AUTO_PLAY_DELAY = 5000;
+
+interface ParsedBio {
+  intro: string;
+  blocks: Array<
+    | { type: "paragraph"; text: string }
+    | { type: "bullets"; heading?: string; items: string[] }
+  >;
+}
+
+function parseMemberBio(member: TeamMember): ParsedBio {
+  if (!member.detailedBio) {
+    return {
+      intro: member.description,
+      blocks: [],
+    };
+  }
+
+  const rawBlocks = member.detailedBio
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(Boolean);
+
+  if (rawBlocks.length === 0) {
+    return {
+      intro: member.description,
+      blocks: [],
+    };
+  }
+
+  const [firstBlock, ...restBlocks] = rawBlocks;
+
+  const blocks = restBlocks.map((block) => {
+    const lines = block.split("\n").map((line) => line.trim()).filter(Boolean);
+    const hasBullets = lines.some((line) => line.startsWith("→"));
+
+    if (!hasBullets) {
+      return {
+        type: "paragraph" as const,
+        text: block,
+      };
+    }
+
+    const firstBulletIndex = lines.findIndex((line) => line.startsWith("→"));
+    const headingLines = lines.slice(0, firstBulletIndex);
+    const itemLines = lines.slice(firstBulletIndex);
+
+    return {
+      type: "bullets" as const,
+      heading: headingLines.length > 0 ? headingLines.join(" ") : undefined,
+      items: itemLines,
+    };
+  });
+
+  return {
+    intro: firstBlock,
+    blocks,
+  };
+}
 
 export function TeamShowcase() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -143,9 +188,9 @@ export function TeamShowcase() {
   const [isVisible, setIsVisible] = useState(false);
   const [isTabVisible, setIsTabVisible] = useState(true);
   const [isInteracting, setIsInteracting] = useState(false);
-  const [bioOpen, setBioOpen] = useState(false);
 
   const current = TEAM[activeMember];
+  const parsedBio = parseMemberBio(current);
 
   /* =======================================================
      NAVIGATION
@@ -158,8 +203,6 @@ export function TeamShowcase() {
       if (normalized === activeMember) {
         return;
       }
-
-      setBioOpen(false);
 
       if (navigationDirection !== undefined) {
         setDirection(navigationDirection);
@@ -230,7 +273,7 @@ export function TeamShowcase() {
      AUTOPLAY
      ======================================================= */
   useEffect(() => {
-    if (!isVisible || !isTabVisible || isInteracting || bioOpen) {
+    if (!isVisible || !isTabVisible || isInteracting) {
       return;
     }
 
@@ -242,23 +285,7 @@ export function TeamShowcase() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [activeMember, isVisible, isTabVisible, isInteracting, bioOpen]);
-
-  /* =======================================================
-     CLOSE BIO ON ESCAPE
-     ======================================================= */
-  useEffect(() => {
-    if (!bioOpen) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setBioOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [bioOpen]);
+  }, [activeMember, isVisible, isTabVisible, isInteracting]);
 
   /* =======================================================
      DRAG / SWIPE
@@ -308,10 +335,11 @@ export function TeamShowcase() {
       className="
         mx-auto
         grid
-        h-full
         w-full
         max-w-[1440px]
-        grid-rows-[auto_minmax(0,1fr)_auto]
+        grid-rows-[auto_auto_auto]
+        lg:h-full
+        lg:grid-rows-[auto_minmax(0,1fr)_auto]
       "
       onMouseEnter={() => setIsInteracting(true)}
       onMouseLeave={() => {
@@ -329,41 +357,28 @@ export function TeamShowcase() {
           mx-auto
           flex
           w-full
-          max-w-[1000px]
+          max-w-[960px]
           flex-col
           items-center
           px-4
-          pr-[72px]
-          pt-14
-          pb-3
+          pt-[64px]
+          pb-6
           text-center
+          sm:px-8
+          sm:pt-14
           md:px-24
-          md:pt-[70px]
-          md:pb-4
+          md:pt-[52px]
+          md:pb-7
+          lg:pb-8
         "
       >
-        <p
-          className="
-            font-sora
-            text-[9px]
-            font-semibold
-            uppercase
-            tracking-[0.32em]
-            text-black/40
-            md:text-[10px]
-          "
-        >
-          Team
-        </p>
-
         <h2
           className="
-            mt-2
-            max-w-[1000px]
+            max-w-[960px]
             font-sora
-            text-[clamp(36px,4.5vw,62px)]
+            text-[clamp(30px,4vw,54px)]
             font-bold
-            leading-[1.0]
+            leading-[1.02]
             tracking-[-0.05em]
             text-[#171717]
           "
@@ -376,40 +391,50 @@ export function TeamShowcase() {
       </div>
 
       {/* =================================================
-          MAIN PROFILE STAGE
+          MAIN PROFILE STAGE (SIDE-BY-SIDE EDITORIAL)
          ================================================= */}
-      <motion.div
-        drag="x"
-        dragConstraints={{ left: 0, right: 0 }}
-        dragElastic={0.1}
-        onDragStart={() => setIsInteracting(true)}
-        onDragEnd={handleDragEnd}
+      <div
         className="
           relative
+          mx-auto
           grid
-          min-h-0
-          cursor-grab
+          w-full
+          max-w-[1060px]
           grid-cols-1
-          items-center
-          gap-10
-          active:cursor-grabbing
-          lg:grid-cols-12
-          lg:gap-14
+          items-start
+          gap-7
+          px-2
+          pr-[52px]
+          sm:pr-16
+          md:px-6
+          md:pr-24
+          lg:h-full
+          lg:min-h-0
+          lg:grid-cols-[auto_minmax(0,1fr)]
+          lg:items-center
+          lg:gap-9
+          lg:px-8
+          lg:pr-20
+          xl:max-w-[1120px]
+          xl:gap-12
+          xl:pr-12
         "
       >
         {/* LEFT — PORTRAIT */}
-        <div
+        <motion.div
+          drag="x"
+          dragConstraints={{ left: 0, right: 0 }}
+          dragElastic={0.1}
+          onDragStart={() => setIsInteracting(true)}
+          onDragEnd={handleDragEnd}
           className="
             relative
             flex
-            min-h-0
+            cursor-grab
             items-center
             justify-center
-            lg:col-span-6
-            lg:justify-end
-            lg:pr-6
-            xl:pr-10
-            2xl:pr-14
+            active:cursor-grabbing
+            lg:justify-start
           "
         >
           <div
@@ -417,13 +442,15 @@ export function TeamShowcase() {
               relative
               aspect-[4/5]
               w-full
-              max-w-[330px]
+              max-w-[290px]
               overflow-hidden
               rounded-[26px]
               bg-[#ECECE8]
-              sm:max-w-[340px]
-              lg:max-w-[350px]
-              xl:max-w-[360px]
+              sm:max-w-[320px]
+              lg:h-[min(430px,54svh)]
+              lg:w-auto
+              lg:max-w-none
+              xl:h-[min(450px,56svh)]
             "
           >
             <AnimatePresence initial={false} custom={direction} mode="popLayout">
@@ -451,20 +478,52 @@ export function TeamShowcase() {
                 }}
                 className="absolute inset-0"
               >
-                {current.image ? (
-                  <Image
-                    src={current.image}
-                    alt={current.name}
-                    fill
-                    priority
-                    className="object-cover"
-                    sizes="(max-width: 1024px) 90vw, 360px"
-                  />
-                ) : (
-                  <div className="absolute inset-0 flex items-center justify-center bg-[#F7F7F3]">
-                    <GrokBot animation="excited" playing loop size={140} />
-                  </div>
-                )}
+                <Image
+                  src={current.image}
+                  alt={current.name}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 320px, 360px"
+                />
+
+                {/* DESIGNATION OVERLAY */}
+                <div
+                  className="
+                    pointer-events-none
+                    absolute
+                    inset-x-3.5
+                    bottom-3.5
+                    z-20
+                    flex
+                    items-center
+                    justify-center
+                    rounded-[14px]
+                    border
+                    border-white/25
+                    bg-[rgba(18,18,18,0.54)]
+                    px-4
+                    py-2
+                    text-center
+                    shadow-[0_8px_24px_rgba(0,0,0,0.2)]
+                    backdrop-blur-xl
+                    sm:inset-x-4
+                    sm:bottom-4
+                  "
+                >
+                  <span
+                    className="
+                      font-sora
+                      text-[12px]
+                      font-medium
+                      tracking-[0.03em]
+                      text-white
+                      sm:text-[13px]
+                    "
+                  >
+                    {current.role}
+                  </span>
+                </div>
               </motion.div>
             </AnimatePresence>
 
@@ -492,76 +551,93 @@ export function TeamShowcase() {
               {String(TEAM.length).padStart(2, "0")}
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        {/* RIGHT — MEMBER DETAILS */}
+        {/* RIGHT — MEMBER DETAILS & INLINE BIOGRAPHY */}
         <div
           className="
-            flex
-            items-center
-            lg:col-span-6
-            lg:pl-6
-            xl:pl-8
+            w-full
+            min-w-0
+            lg:max-h-full
+            lg:overflow-y-auto
+            lg:overscroll-contain
+            lg:py-1
+            lg:pr-2
           "
+          onWheelCapture={() => setIsInteracting(true)}
+          onTouchStart={() => setIsInteracting(true)}
         >
           <AnimatePresence initial={false} mode="wait">
             <motion.div
               key={current.name}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
-              className="w-full max-w-[470px]"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="mx-auto w-full max-w-[600px] lg:mx-0"
             >
-              {/* NAME */}
+              {/* FULL NAME */}
               <h3
                 className="
                   font-sora
-                  text-[40px]
+                  text-[28px]
                   font-bold
-                  leading-[0.92]
-                  tracking-[-0.06em]
+                  leading-[1.06]
+                  tracking-[-0.045em]
                   text-[#171717]
-                  sm:text-[46px]
-                  lg:text-[52px]
-                  xl:text-[58px]
+                  sm:text-[32px]
+                  lg:text-[34px]
+                  xl:text-[38px]
                 "
               >
                 {current.name}
               </h3>
 
-              {/* ROLE */}
+              {/* INTRODUCTORY STATEMENT */}
               <p
                 className="
-                  mt-5
+                  mt-3
+                  whitespace-pre-line
                   font-sora
-                  text-[14px]
+                  text-[13.5px]
                   font-medium
-                  text-black/50
-                  md:text-[15px]
+                  leading-[1.55]
+                  text-[#171717]/82
+                  md:text-[14.5px]
                 "
               >
-                {current.role}
+                {parsedBio.intro}
               </p>
 
-              {/* DESCRIPTION */}
-              <p
-                className="
-                  mt-7
-                  max-w-[400px]
-                  font-sora
-                  text-[13px]
-                  leading-[1.7]
-                  text-black/48
-                  md:text-[14px]
-                "
-              >
-                {current.description}
-              </p>
+              {/* COMPLETE BIOGRAPHY — PARAGRAPHS & BULLET POINTS */}
+              {parsedBio.blocks.length > 0 && (
+                <div className="mt-3.5 space-y-2.5 font-sora text-[12.5px] leading-[1.6] text-black/62 md:text-[13.5px]">
+                  {parsedBio.blocks.map((block, blockIndex) =>
+                    block.type === "paragraph" ? (
+                      <p key={blockIndex} className="whitespace-pre-line">
+                        {block.text}
+                      </p>
+                    ) : (
+                      <div key={blockIndex} className="space-y-1">
+                        {block.heading && (
+                          <p className="font-medium text-[#171717]/75">
+                            {block.heading}
+                          </p>
+                        )}
+                        <ul className="space-y-1">
+                          {block.items.map((item, itemIndex) => (
+                            <li key={itemIndex}>{item}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )
+                  )}
+                </div>
+              )}
 
               {/* SOCIALS (omitted for Subash and DOT) */}
               {current.socials && current.socials.length > 0 && (
-                <div className="mt-5 flex flex-wrap items-center gap-2">
+                <div className="mt-4 flex flex-wrap items-center gap-2 pt-0.5">
                   {current.socials.map((social) => (
                     <a
                       key={social.label}
@@ -590,138 +666,88 @@ export function TeamShowcase() {
                   ))}
                 </div>
               )}
-
-              {/* ARROWS + FULL BIO TRIGGER */}
-              <div className="mt-8 flex items-center gap-3">
-                <button
-                  type="button"
-                  aria-label="Previous team member"
-                  onClick={() => {
-                    setIsInteracting(true);
-                    previous();
-                    window.setTimeout(() => setIsInteracting(false), 600);
-                  }}
-                  className="
-                    grid
-                    h-11
-                    w-11
-                    place-items-center
-                    rounded-full
-                    border
-                    border-black/10
-                    text-[#181818]
-                    transition-all
-                    duration-300
-                    hover:bg-[#181818]
-                    hover:text-white
-                  "
-                >
-                  <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-                    <path
-                      d="M15 5L8 12L15 19"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-
-                <button
-                  type="button"
-                  aria-label="Next team member"
-                  onClick={() => {
-                    setIsInteracting(true);
-                    next();
-                    window.setTimeout(() => setIsInteracting(false), 600);
-                  }}
-                  className="
-                    grid
-                    h-11
-                    w-11
-                    place-items-center
-                    rounded-full
-                    border
-                    border-black/10
-                    text-[#181818]
-                    transition-all
-                    duration-300
-                    hover:bg-[#181818]
-                    hover:text-white
-                  "
-                >
-                  <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-                    <path
-                      d="M9 5L16 12L9 19"
-                      stroke="currentColor"
-                      strokeWidth="1.6"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                </button>
-
-                {current.detailedBio && (
-                  <button
-                    type="button"
-                    onClick={() => setBioOpen(true)}
-                    className="
-                      ml-2
-                      rounded-full
-                      border
-                      border-black/10
-                      px-4
-                      py-2.5
-                      font-sora
-                      text-[11px]
-                      font-semibold
-                      text-[#181818]/75
-                      transition-colors
-                      duration-200
-                      hover:border-black
-                      hover:bg-[#181818]
-                      hover:text-white
-                    "
-                  >
-                    Read bio
-                  </button>
-                )}
-              </div>
             </motion.div>
           </AnimatePresence>
         </div>
-      </motion.div>
+      </div>
 
       {/* =================================================
-          AVATAR DOCK
+          BOTTOM NAVIGATION BAR (ARROWS + AVATAR DOCK)
          ================================================= */}
       <div
         className="
           relative
           z-30
           flex
+          items-center
           justify-center
-          pt-10
-          pb-8
-          md:pt-12
-          md:pb-9
+          gap-2.5
+          pt-7
+          pb-7
+          sm:gap-4
+          lg:pt-4
+          lg:pb-6
         "
       >
+        <button
+          type="button"
+          aria-label="Previous team member"
+          onClick={() => {
+            setIsInteracting(true);
+            previous();
+            window.setTimeout(() => setIsInteracting(false), 600);
+          }}
+          className="
+            grid
+            h-10
+            w-10
+            shrink-0
+            place-items-center
+            rounded-full
+            border
+            border-black/10
+            bg-white/85
+            text-[#181818]
+            backdrop-blur-xl
+            transition-all
+            duration-300
+            hover:border-black
+            hover:bg-[#181818]
+            hover:text-white
+            sm:h-11
+            sm:w-11
+          "
+        >
+          <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+            <path
+              d="M15 5L8 12L15 19"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
         <div
           className="
             relative
             flex
-            h-[76px]
+            h-[64px]
             items-end
-            gap-3
+            gap-2.5
             rounded-[24px]
             border
             border-black/[0.06]
             bg-white/85
-            px-5
-            pb-3
+            px-4
+            pb-2.5
             shadow-[0_18px_55px_rgba(0,0,0,0.065)]
             backdrop-blur-xl
+            sm:h-[70px]
+            sm:gap-3
+            sm:px-5
+            sm:pb-3
           "
           onMouseLeave={() => setHoveredAvatar(null)}
         >
@@ -757,14 +783,16 @@ export function TeamShowcase() {
                 }}
                 className={`
                   relative
-                  h-11
-                  w-11
+                  h-10
+                  w-10
                   shrink-0
                   overflow-hidden
                   rounded-full
                   border
                   transition-[opacity,border-color]
                   duration-300
+                  sm:h-11
+                  sm:w-11
                   md:h-12
                   md:w-12
                   ${
@@ -774,148 +802,58 @@ export function TeamShowcase() {
                   }
                 `}
               >
-                {member.isDot ? (
-                  <span className="absolute inset-0 grid place-items-center bg-white">
-                    <GrokBot
-                      animation={active ? "playful" : "idle"}
-                      playing
-                      loop
-                      size="100%"
-                      className="pointer-events-none block"
-                    />
-                  </span>
-                ) : (
-                  <Image
-                    src={member.image!}
-                    alt={member.name}
-                    fill
-                    className="object-cover"
-                    sizes="56px"
-                  />
-                )}
+                <Image
+                  src={member.image}
+                  alt={member.name}
+                  fill
+                  className="object-cover"
+                  sizes="56px"
+                />
               </motion.button>
             );
           })}
         </div>
+
+        <button
+          type="button"
+          aria-label="Next team member"
+          onClick={() => {
+            setIsInteracting(true);
+            next();
+            window.setTimeout(() => setIsInteracting(false), 600);
+          }}
+          className="
+            grid
+            h-10
+            w-10
+            shrink-0
+            place-items-center
+            rounded-full
+            border
+            border-black/10
+            bg-white/85
+            text-[#181818]
+            backdrop-blur-xl
+            transition-all
+            duration-300
+            hover:border-black
+            hover:bg-[#181818]
+            hover:text-white
+            sm:h-11
+            sm:w-11
+          "
+        >
+          <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
+            <path
+              d="M9 5L16 12L9 19"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
       </div>
-
-      {/* =================================================
-          DETAILED BIO MODAL
-         ================================================= */}
-      <AnimatePresence>
-        {bioOpen && current.detailedBio && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setBioOpen(false)}
-            className="
-              fixed
-              inset-0
-              z-[120]
-              flex
-              items-center
-              justify-center
-              bg-black/45
-              p-4
-              backdrop-blur-sm
-            "
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 18, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 10, scale: 0.98 }}
-              transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              onClick={(event) => event.stopPropagation()}
-              role="dialog"
-              aria-modal="true"
-              aria-label={`${current.name} — Bio`}
-              className="
-                max-h-[82svh]
-                w-full
-                max-w-[560px]
-                overflow-y-auto
-                rounded-[28px]
-                border
-                border-black/10
-                bg-white
-                p-7
-                text-[#171717]
-                shadow-2xl
-                md:p-9
-              "
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <h4 className="font-sora text-[24px] font-bold tracking-tight">
-                    {current.name}
-                  </h4>
-                  <p className="mt-1 font-sora text-[13px] font-medium text-black/50">
-                    {current.role}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setBioOpen(false)}
-                  aria-label="Close bio"
-                  className="
-                    grid
-                    h-9
-                    w-9
-                    shrink-0
-                    place-items-center
-                    rounded-full
-                    border
-                    border-black/10
-                    font-sora
-                    text-[18px]
-                    text-black/70
-                    transition-colors
-                    hover:bg-[#181818]
-                    hover:text-white
-                  "
-                >
-                  ×
-                </button>
-              </div>
-
-              <div className="mt-6 space-y-3 font-sora text-[14px] leading-[1.7] text-black/70 whitespace-pre-line">
-                {current.detailedBio}
-              </div>
-
-              {current.socials && current.socials.length > 0 && (
-                <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-black/[0.08] pt-5">
-                  {current.socials.map((social) => (
-                    <a
-                      key={social.label}
-                      href={social.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="
-                        rounded-full
-                        border
-                        border-black/10
-                        px-3.5
-                        py-1.5
-                        font-sora
-                        text-[11px]
-                        font-medium
-                        text-[#181818]/80
-                        transition-colors
-                        hover:border-black
-                        hover:bg-[#181818]
-                        hover:text-white
-                      "
-                    >
-                      {social.label} ↗
-                    </a>
-                  ))}
-                </div>
-              )}
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

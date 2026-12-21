@@ -93,7 +93,10 @@ export function About() {
   const sectionRef =
     useRef<HTMLElement>(null);
 
-  const aboutLabelRef =
+  const quoteRef =
+    useRef<HTMLDivElement>(null);
+
+  const robotEnterRef =
     useRef<HTMLDivElement>(null);
 
   const robotStageRef =
@@ -140,8 +143,11 @@ export function About() {
     const section =
       sectionRef.current;
 
-    const aboutLabel =
-      aboutLabelRef.current;
+    const quote =
+      quoteRef.current;
+
+    const robotEnter =
+      robotEnterRef.current;
 
     const robotStage =
       robotStageRef.current;
@@ -162,7 +168,8 @@ export function About() {
 
     if (
       !section ||
-      !aboutLabel ||
+      !quote ||
+      !robotEnter ||
       !robotStage ||
       !hiBubble ||
       !byeBubble ||
@@ -174,11 +181,6 @@ export function About() {
     gsap.registerPlugin(
       ScrollTrigger
     );
-
-    /*
-     * Your Home page scrolls inside
-     * the active SceneManager container.
-     */
 
     const scroller =
       section.closest<HTMLElement>(
@@ -200,42 +202,48 @@ export function About() {
         360
       );
 
+    const introRobotOffsetY = 34;
+
     /* =====================================================
        REDUCED MOTION
        ===================================================== */
 
     if (reduced) {
-      gsap.set(
-        aboutLabel,
-        {
-          opacity: 1,
-          y: 0,
-        }
-      );
+      gsap.set(quote, {
+        opacity: 1,
+        y: 0,
+      });
 
-      gsap.set(
-        robotStage,
-        {
-          opacity: 1,
+      gsap.set(robotEnter, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+      });
 
-          x: 0,
-          y: 0,
+      gsap.set(robotStage, {
+        opacity: 1,
+        x: 0,
+        y: introRobotOffsetY,
+        scale: 1,
+      });
 
-          scale: 1,
-        }
-      );
+      gsap.set(hiBubble, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+      });
 
-      gsap.set(
-        panels,
-        {
-          opacity: 0,
-          visibility: "hidden",
-        }
-      );
+      gsap.set(byeBubble, {
+        opacity: 0,
+        visibility: "hidden",
+      });
 
-      changeRobotMode(
-        "exit"
-      );
+      gsap.set(panels, {
+        opacity: 0,
+        visibility: "hidden",
+      });
+
+      changeRobotMode("intro");
 
       return;
     }
@@ -244,720 +252,429 @@ export function About() {
        GSAP CONTEXT
        ===================================================== */
 
-    const ctx =
-      gsap.context(
-        () => {
-          /* ===============================================
-             INITIAL STATES
-             =============================================== */
-
-          gsap.set(
-            aboutLabel,
-            {
-              opacity: 0,
-              y: -12,
-            }
-          );
-
-          gsap.set(
-            robotStage,
-            {
-              opacity: 0,
-
-              x: 0,
-              y: 70,
-
-              scale: 0.9,
-
-              rotation: 0,
-
-              transformOrigin:
-                "50% 100%",
-            }
-          );
-
-          gsap.set(
-            hiBubble,
-            {
-              opacity: 0,
-
-              y: 10,
-
-              scale: 0.9,
-            }
-          );
-
-          gsap.set(
-            byeBubble,
-            {
-              opacity: 0,
-
-              y: 10,
-
-              scale: 0.9,
-            }
-          );
-
-          gsap.set(
-            panels,
-            {
-              opacity: 0,
-
-              y: 26,
-
-              visibility:
-                "hidden",
-
-              pointerEvents:
-                "none",
-            }
-          );
-
-          /* ===============================================
-             MASTER TIMELINE
-
-             No GSAP pinning.
-             CSS sticky handles the viewport.
-             =============================================== */
-
-          const timeline =
-            gsap.timeline({
-              scrollTrigger: {
-                trigger:
-                  section,
-
-                scroller,
-
-                start:
-                  "top top",
-
-                end:
-                  "bottom bottom",
-
-                scrub: 0.12,
-
-                invalidateOnRefresh:
-                  true,
-              },
-            });
-
-          /* =================================================
-             INTRO
-             ================================================= */
-
-          timeline.call(() => {
-            changeRobotMode(
-              "intro"
-            );
-          });
-
-          timeline.to(
-            robotStage,
-            {
-              opacity: 1,
-
-              y: 0,
-
-              scale: 1,
-
-              duration: 0.28,
-
-              ease:
-                "power3.out",
-            }
-          );
-
-          /* =================================================
-             JUMP
-             ================================================= */
-
-          timeline.to(
-            robotStage,
-            {
-              y: -38,
-
-              duration: 0.13,
-
-              ease:
-                "power2.out",
-            }
-          );
-
-          timeline.to(
-            robotStage,
-            {
-              y: 0,
-
-              duration: 0.18,
-
-              ease:
-                "power2.in",
-            }
-          );
-
-          /* Landing compression */
-
-          timeline.to(
-            robotStage,
-            {
-              scaleX: 1.025,
-
-              scaleY: 0.975,
-
-              duration: 0.055,
-            }
-          );
-
-          timeline.to(
-            robotStage,
-            {
-              scaleX: 1,
-
-              scaleY: 1,
-
-              duration: 0.09,
-
-              ease:
-                "power2.out",
-            }
-          );
-
-          /* =================================================
-             HI
-             ================================================= */
-
-          timeline.to(
-            hiBubble,
-            {
-              opacity: 1,
-
-              y: 0,
-
-              scale: 1,
-
-              duration: 0.16,
-
-              ease:
-                "back.out(1.4)",
-            },
-            "-=0.07"
-          );
-
-          /* =================================================
-             ABOUT US
-             ================================================= */
-
-          timeline.to(
-            aboutLabel,
-            {
-              opacity: 1,
-
-              y: 0,
-
-              duration: 0.19,
-
-              ease:
-                "power3.out",
-            },
-            "-=0.04"
-          );
-
-          timeline.to(
-            {},
-            {
-              duration: 0.16,
-            }
-          );
-
-          timeline.to(
-            hiBubble,
-            {
-              opacity: 0,
-
-              y: -6,
-
-              scale: 0.95,
-
-              duration: 0.12,
-            }
-          );
-
-          /* =================================================
-             ROBOT CENTER → LEFT
-             ================================================= */
-
-          timeline.call(() => {
-            changeRobotMode(
-              "story-1"
-            );
-          });
-
-          timeline.to(
-            robotStage,
-            {
-              x:
-                leftPosition,
-
-              y: 0,
-
-              duration: 0.42,
-
-              ease:
-                "power3.inOut",
-            }
-          );
-
-          /* =================================================
-             STORY 01
-             ================================================= */
-
-          timeline.set(
-            panels[0],
-            {
-              visibility:
-                "visible",
-            }
-          );
-
-          timeline.to(
-            panels[0],
-            {
-              opacity: 1,
-
-              y: 0,
-
-              duration: 0.28,
-
-              ease:
-                "power3.out",
-            }
-          );
-
-          timeline.to(
-            {},
-            {
-              duration: 0.5,
-            }
-          );
-
-          /* =================================================
-             01 → 02
-             ================================================= */
-
-          timeline.to(
-            panels[0],
-            {
-              opacity: 0,
-
-              y: -20,
-
-              duration: 0.22,
-
-              ease:
-                "power2.inOut",
-            }
-          );
-
-          timeline.set(
-            panels[0],
-            {
-              visibility:
-                "hidden",
-            }
-          );
-
-          timeline.call(() => {
-            changeRobotMode(
-              "story-2"
-            );
-          });
-
-          timeline.to(
-            robotStage,
-            {
-              y: 15,
-
-              rotation:
-                -1.7,
-
-              scale: 0.99,
-
-              duration: 0.17,
-
-              ease:
-                "sine.inOut",
-            },
-            "-=0.09"
-          );
-
-          timeline.to(
-            robotStage,
-            {
-              y: 0,
-
-              rotation: 0,
-
-              scale: 1,
-
-              duration: 0.22,
-
-              ease:
-                "power2.out",
-            }
-          );
-
-          /* =================================================
-             STORY 02
-             ================================================= */
-
-          timeline.set(
-            panels[1],
-            {
-              visibility:
-                "visible",
-            }
-          );
-
-          timeline.to(
-            panels[1],
-            {
-              opacity: 1,
-
-              y: 0,
-
-              duration: 0.28,
-
-              ease:
-                "power3.out",
-            },
-            "-=0.15"
-          );
-
-          timeline.to(
-            {},
-            {
-              duration: 0.5,
-            }
-          );
-
-          /* =================================================
-             02 → 03
-             ================================================= */
-
-          timeline.to(
-            panels[1],
-            {
-              opacity: 0,
-
-              y: -20,
-
-              duration: 0.22,
-
-              ease:
-                "power2.inOut",
-            }
-          );
-
-          timeline.set(
-            panels[1],
-            {
-              visibility:
-                "hidden",
-            }
-          );
-
-          timeline.call(() => {
-            changeRobotMode(
-              "story-3"
-            );
-          });
-
-          timeline.to(
-            robotStage,
-            {
-              y: 14,
-
-              rotation:
-                1.7,
-
-              scale: 0.99,
-
-              duration: 0.17,
-
-              ease:
-                "sine.inOut",
-            },
-            "-=0.09"
-          );
-
-          timeline.to(
-            robotStage,
-            {
-              y: 0,
-
-              rotation: 0,
-
-              scale: 1,
-
-              duration: 0.22,
-
-              ease:
-                "power2.out",
-            }
-          );
-
-          /* =================================================
-             STORY 03
-             ================================================= */
-
-          timeline.set(
-            panels[2],
-            {
-              visibility:
-                "visible",
-            }
-          );
-
-          timeline.to(
-            panels[2],
-            {
-              opacity: 1,
-
-              y: 0,
-
-              duration: 0.28,
-
-              ease:
-                "power3.out",
-            },
-            "-=0.15"
-          );
-
-          timeline.to(
-            {},
-            {
-              duration: 0.52,
-            }
-          );
-
-          /* =================================================
-             STORY 03 → GOODBYE
-             ================================================= */
-
-          timeline.to(
-            panels[2],
-            {
-              opacity: 0,
-
-              y: -18,
-
-              duration: 0.22,
-
-              ease:
-                "power2.inOut",
-            }
-          );
-
-          /*
-           * Return robot to centre
-           * while final content disappears.
-           */
-
-          timeline.to(
-            robotStage,
-            {
-              x: 0,
-
-              y: 0,
-
-              rotation: 0,
-
-              duration: 0.34,
-
-              ease:
-                "power3.inOut",
-            },
-            "-=0.11"
-          );
-
-          timeline.set(
-            panels[2],
-            {
-              visibility:
-                "hidden",
-            }
-          );
-
-          /* =================================================
-             FACE USER AGAIN
-             ================================================= */
-
-          timeline.call(() => {
-            changeRobotMode(
-              "intro"
-            );
-          });
-
-          timeline.to(
-            robotStage,
-            {
-              y: -5,
-
-              scale: 1.012,
-
-              duration: 0.1,
-
-              ease:
-                "power2.out",
-            }
-          );
-
-          timeline.to(
-            robotStage,
-            {
-              y: 0,
-
-              scale: 1,
-
-              duration: 0.12,
-
-              ease:
-                "power2.inOut",
-            }
-          );
-
-          /* =================================================
-             BYE
-             ================================================= */
-
-          timeline.to(
-            byeBubble,
-            {
-              opacity: 1,
-
-              y: 0,
-
-              scale: 1,
-
-              duration: 0.16,
-
-              ease:
-                "back.out(1.4)",
-            },
-            "-=0.05"
-          );
-
-          timeline.to(
-            {},
-            {
-              duration: 0.18,
-            }
-          );
-
-          /* =================================================
-             TURN AROUND
-             ================================================= */
-
-          timeline.call(() => {
-            changeRobotMode(
-              "exit"
-            );
-          });
-
-          timeline.to(
-            {},
-            {
-              duration: 0.36,
-            }
-          );
-
-          /* =================================================
-             BYE DISAPPEARS
-             ================================================= */
-
-          timeline.to(
-            byeBubble,
-            {
-              opacity: 0,
-
-              y: -5,
-
-              scale: 0.94,
-
-              duration: 0.12,
-
-              ease:
-                "power2.in",
-            },
-            "-=0.15"
-          );
-
-          /* =================================================
-             FINAL STATE
-
-             Robot stays standing.
-             No fade.
-             No drop.
-             Normal scroll continues.
-             ================================================= */
-
-          timeline.set(
-            robotStage,
-            {
-              opacity: 1,
-
-              x: 0,
-
-              y: 0,
-
-              scale: 1,
-
-              rotation: 0,
-
-              visibility:
-                "visible",
-            }
-          );
-
-          timeline.set(
-            byeBubble,
-            {
-              opacity: 0,
-
-              visibility:
-                "hidden",
-            }
-          );
-
-          timeline.set(
-            aboutLabel,
-            {
-              opacity: 1,
-
-              y: 0,
-            }
-          );
+    const ctx = gsap.context(() => {
+      /* ===============================================
+         INITIAL STATES
+         =============================================== */
+
+      gsap.set(quote, {
+        opacity: 1,
+        y: 0,
+      });
+
+      gsap.set(robotEnter, {
+        opacity: 0,
+        y: 54,
+        scale: 0.94,
+        transformOrigin: "50% 100%",
+      });
+
+      gsap.set(robotStage, {
+        opacity: 1,
+        x: 0,
+        y: introRobotOffsetY,
+        scale: 1,
+        rotation: 0,
+        transformOrigin: "50% 100%",
+      });
+
+      gsap.set(hiBubble, {
+        opacity: 0,
+        y: 10,
+        scale: 0.9,
+      });
+
+      gsap.set(byeBubble, {
+        opacity: 0,
+        y: 10,
+        scale: 0.9,
+      });
+
+      gsap.set(panels, {
+        opacity: 0,
+        y: 26,
+        visibility: "hidden",
+        pointerEvents: "none",
+      });
+
+      /* ===============================================
+         ENTRY REVEAL (NO BLANK VIEWPORT BEFORE STICKY)
+         =============================================== */
+
+      gsap.to(robotEnter, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        ease: "power3.out",
+        scrollTrigger: {
+          trigger: section,
+          scroller,
+          start: "top 82%",
+          end: "top 10%",
+          scrub: 0.1,
+          invalidateOnRefresh: true,
         },
-        section
+      });
+
+      /* ===============================================
+         MASTER TIMELINE
+         Native CSS sticky handles the viewport.
+         =============================================== */
+
+      const timeline = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          scroller,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 0.12,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      /* =================================================
+         INTRO JUMP & HI
+         ================================================= */
+
+      timeline.call(() => {
+        changeRobotMode("intro");
+      });
+
+      timeline.to(robotStage, {
+        y: introRobotOffsetY - 38,
+        duration: 0.13,
+        ease: "power2.out",
+      });
+
+      timeline.to(robotStage, {
+        y: introRobotOffsetY,
+        duration: 0.18,
+        ease: "power2.in",
+      });
+
+      /* Landing compression */
+
+      timeline.to(robotStage, {
+        scaleX: 1.025,
+        scaleY: 0.975,
+        duration: 0.055,
+      });
+
+      timeline.to(robotStage, {
+        scaleX: 1,
+        scaleY: 1,
+        duration: 0.09,
+        ease: "power2.out",
+      });
+
+      /* HI bubble */
+
+      timeline.to(
+        hiBubble,
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.16,
+          ease: "back.out(1.4)",
+        },
+        "-=0.07"
       );
 
-    /*
-     * Wait one frame before ScrollTrigger
-     * measures the 3D/image layout.
-     */
+      timeline.to({}, { duration: 0.22 });
 
-    const frame =
-      requestAnimationFrame(
-        () => {
-          ScrollTrigger.refresh();
-        }
+      /* =================================================
+         QUOTE SCROLLS AWAY + ROBOT MOVES LEFT FOR STORY
+         ================================================= */
+
+      timeline.to(hiBubble, {
+        opacity: 0,
+        y: -6,
+        scale: 0.95,
+        duration: 0.12,
+      });
+
+      timeline.call(() => {
+        changeRobotMode("story-1");
+      });
+
+      timeline.to(
+        quote,
+        {
+          y: -140,
+          opacity: 0,
+          duration: 0.32,
+          ease: "power2.in",
+        },
+        "<"
       );
+
+      timeline.to(
+        robotStage,
+        {
+          x: leftPosition,
+          y: 0,
+          duration: 0.42,
+          ease: "power3.inOut",
+        },
+        "<"
+      );
+
+      /* =================================================
+         STORY 01
+         ================================================= */
+
+      timeline.set(panels[0], {
+        visibility: "visible",
+      });
+
+      timeline.to(panels[0], {
+        opacity: 1,
+        y: 0,
+        duration: 0.28,
+        ease: "power3.out",
+      });
+
+      timeline.to({}, { duration: 0.5 });
+
+      /* =================================================
+         01 → 02
+         ================================================= */
+
+      timeline.to(panels[0], {
+        opacity: 0,
+        y: -20,
+        duration: 0.22,
+        ease: "power2.inOut",
+      });
+
+      timeline.set(panels[0], {
+        visibility: "hidden",
+      });
+
+      timeline.call(() => {
+        changeRobotMode("story-2");
+      });
+
+      timeline.to(
+        robotStage,
+        {
+          y: 15,
+          rotation: -1.7,
+          scale: 0.99,
+          duration: 0.17,
+          ease: "sine.inOut",
+        },
+        "-=0.09"
+      );
+
+      timeline.to(robotStage, {
+        y: 0,
+        rotation: 0,
+        scale: 1,
+        duration: 0.22,
+        ease: "power2.out",
+      });
+
+      /* =================================================
+         STORY 02
+         ================================================= */
+
+      timeline.set(panels[1], {
+        visibility: "visible",
+      });
+
+      timeline.to(
+        panels[1],
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.28,
+          ease: "power3.out",
+        },
+        "-=0.15"
+      );
+
+      timeline.to({}, { duration: 0.5 });
+
+      /* =================================================
+         02 → 03
+         ================================================= */
+
+      timeline.to(panels[1], {
+        opacity: 0,
+        y: -20,
+        duration: 0.22,
+        ease: "power2.inOut",
+      });
+
+      timeline.set(panels[1], {
+        visibility: "hidden",
+      });
+
+      timeline.call(() => {
+        changeRobotMode("story-3");
+      });
+
+      timeline.to(
+        robotStage,
+        {
+          y: 14,
+          rotation: 1.7,
+          scale: 0.99,
+          duration: 0.17,
+          ease: "sine.inOut",
+        },
+        "-=0.09"
+      );
+
+      timeline.to(robotStage, {
+        y: 0,
+        rotation: 0,
+        scale: 1,
+        duration: 0.22,
+        ease: "power2.out",
+      });
+
+      /* =================================================
+         STORY 03
+         ================================================= */
+
+      timeline.set(panels[2], {
+        visibility: "visible",
+      });
+
+      timeline.to(
+        panels[2],
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.28,
+          ease: "power3.out",
+        },
+        "-=0.15"
+      );
+
+      timeline.to({}, { duration: 0.52 });
+
+      /* =================================================
+         STORY 03 → GOODBYE
+         ================================================= */
+
+      timeline.to(panels[2], {
+        opacity: 0,
+        y: -18,
+        duration: 0.22,
+        ease: "power2.inOut",
+      });
+
+      timeline.to(
+        robotStage,
+        {
+          x: 0,
+          y: 0,
+          rotation: 0,
+          duration: 0.34,
+          ease: "power3.inOut",
+        },
+        "-=0.11"
+      );
+
+      timeline.set(panels[2], {
+        visibility: "hidden",
+      });
+
+      /* =================================================
+         FACE USER AGAIN
+         ================================================= */
+
+      timeline.call(() => {
+        changeRobotMode("intro");
+      });
+
+      timeline.to(robotStage, {
+        y: -5,
+        scale: 1.012,
+        duration: 0.1,
+        ease: "power2.out",
+      });
+
+      timeline.to(robotStage, {
+        y: 0,
+        scale: 1,
+        duration: 0.12,
+        ease: "power2.inOut",
+      });
+
+      /* =================================================
+         BYE
+         ================================================= */
+
+      timeline.to(
+        byeBubble,
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.16,
+          ease: "back.out(1.4)",
+        },
+        "-=0.05"
+      );
+
+      timeline.to({}, { duration: 0.18 });
+
+      /* =================================================
+         TURN AROUND
+         ================================================= */
+
+      timeline.call(() => {
+        changeRobotMode("exit");
+      });
+
+      timeline.to({}, { duration: 0.36 });
+
+      /* =================================================
+         BYE DISAPPEARS
+         ================================================= */
+
+      timeline.to(
+        byeBubble,
+        {
+          opacity: 0,
+          y: -5,
+          scale: 0.94,
+          duration: 0.12,
+          ease: "power2.in",
+        },
+        "-=0.15"
+      );
+
+      /* =================================================
+         FINAL STATE
+         ================================================= */
+
+      timeline.set(robotStage, {
+        opacity: 1,
+        x: 0,
+        y: 0,
+        scale: 1,
+        rotation: 0,
+        visibility: "visible",
+      });
+
+      timeline.set(byeBubble, {
+        opacity: 0,
+        visibility: "hidden",
+      });
+    }, section);
+
+    const frame = requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
 
     return () => {
-      cancelAnimationFrame(
-        frame
-      );
-
+      cancelAnimationFrame(frame);
       ctx.revert();
     };
   }, []);
@@ -972,14 +689,10 @@ export function About() {
       id="about"
       className="
         relative
-
         z-20
-
-        h-[500svh]
+        h-[430svh]
         w-full
-
         isolate
-
         bg-white
         text-brand
       "
@@ -992,54 +705,56 @@ export function About() {
         className="
           sticky
           top-0
-
           z-20
-
           h-[100svh]
           w-full
-
           overflow-hidden
-
           bg-white
         "
       >
         {/* =================================================
-            ABOUT US
+            INTRODUCTORY QUOTATION HEADING
            ================================================= */}
 
         <div
-          ref={
-            aboutLabelRef
-          }
+          ref={quoteRef}
           className="
-            absolute
-
-            left-6
-            top-7
-
-            z-40
-
-            md:left-12
-            md:top-9
+            pointer-events-none
+            relative
+            z-30
+            mx-auto
+            w-full
+            max-w-[980px]
+            px-6
+            pr-[72px]
+            pt-[76px]
+            text-center
+            will-change-transform
+            sm:pr-20
+            sm:pt-[84px]
+            md:px-24
+            md:pt-[86px]
           "
         >
           <p
             className="
               font-sora
-
-              text-[13px]
+              text-[24px]
               font-bold
-
-              uppercase
-
-              tracking-[0.22em]
-
+              leading-[1.08]
+              tracking-[-0.045em]
               text-brand
-
-              md:text-[14px]
+              sm:text-[32px]
+              md:text-[38px]
+              lg:text-[44px]
             "
           >
-            About us
+            We turn{" "}
+            <span className="font-instrument font-normal italic tracking-[-0.025em]">
+              business problems
+            </span>{" "}
+            into digital
+            <br className="hidden md:inline" /> experiences people choose.
           </p>
         </div>
 
@@ -1048,127 +763,93 @@ export function About() {
            ================================================= */}
 
         <div
-          ref={
-            robotStageRef
-          }
-          className="
-            pointer-events-none
-
-            absolute
-
-            left-1/2
-            top-[56%]
-
-            z-20
-
-            h-[300px]
-            w-[220px]
-
-            -translate-x-1/2
-            -translate-y-1/2
-
-            will-change-transform
-
-            sm:h-[360px]
-            sm:w-[260px]
-
-            md:h-[440px]
-            md:w-[320px]
-
-            lg:h-[500px]
-            lg:w-[360px]
-          "
+          ref={robotEnterRef}
+          className="pointer-events-none absolute inset-0 z-20 will-change-transform"
         >
-          <RobotScene3D
-            mode={
-              robotMode
-            }
-          />
-
-          {/* HI */}
-
           <div
-            ref={
-              hiBubbleRef
-            }
+            ref={robotStageRef}
             className="
+              pointer-events-none
               absolute
-
-              -right-8
-              top-[15%]
-
-              z-30
-
-              rounded-full
-
-              border
-              border-black/10
-
-              bg-white
-
-              px-4
-              py-2
-
-              shadow-[0_15px_38px_rgba(24,24,24,0.08)]
+              left-1/2
+              top-[56%]
+              z-20
+              h-[min(300px,46svh)]
+              w-[220px]
+              -translate-x-1/2
+              -translate-y-1/2
+              will-change-transform
+              sm:h-[min(360px,50svh)]
+              sm:w-[260px]
+              md:h-[min(440px,56svh)]
+              md:w-[320px]
+              lg:h-[min(500px,62svh)]
+              lg:w-[360px]
             "
           >
-            <span
+            <RobotScene3D mode={robotMode} />
+
+            {/* HI */}
+
+            <div
+              ref={hiBubbleRef}
               className="
-                font-sora
-
-                text-[11px]
-                font-semibold
-
-                tracking-[0.08em]
-
-                text-brand
+                absolute
+                -right-8
+                top-[15%]
+                z-30
+                rounded-full
+                border
+                border-black/10
+                bg-white
+                px-4
+                py-2
+                shadow-[0_15px_38px_rgba(24,24,24,0.08)]
               "
             >
-              HI!
-            </span>
-          </div>
+              <span
+                className="
+                  font-sora
+                  text-[11px]
+                  font-semibold
+                  tracking-[0.08em]
+                  text-brand
+                "
+              >
+                HI!
+              </span>
+            </div>
 
-          {/* BYE */}
+            {/* BYE */}
 
-          <div
-            ref={
-              byeBubbleRef
-            }
-            className="
-              absolute
-
-              -right-10
-              top-[15%]
-
-              z-30
-
-              rounded-full
-
-              border
-              border-black/10
-
-              bg-white
-
-              px-4
-              py-2
-
-              shadow-[0_15px_38px_rgba(24,24,24,0.08)]
-            "
-          >
-            <span
+            <div
+              ref={byeBubbleRef}
               className="
-                font-sora
-
-                text-[11px]
-                font-semibold
-
-                tracking-[0.08em]
-
-                text-brand
+                absolute
+                -right-10
+                top-[15%]
+                z-30
+                rounded-full
+                border
+                border-black/10
+                bg-white
+                px-4
+                py-2
+                shadow-[0_15px_38px_rgba(24,24,24,0.08)]
               "
             >
-              BYE!
-            </span>
+              <span
+                className="
+                  font-sora
+                  text-[11px]
+                  font-semibold
+                  tracking-[0.08em]
+                  text-brand
+                "
+              >
+                BYE!
+              </span>
+            </div>
           </div>
         </div>
 
@@ -1176,217 +857,106 @@ export function About() {
             STORY PANELS
            ================================================= */}
 
-        {STORY.map(
-          (
-            item,
-            index
-          ) => (
+        {STORY.map((item, index) => (
+          <div
+            key={item.number}
+            ref={(element) => {
+              panelRefs.current[index] = element;
+            }}
+            className="
+              absolute
+              left-6
+              right-6
+              top-[16svh]
+              z-30
+              md:left-auto
+              md:right-[7vw]
+              md:w-[43vw]
+              md:max-w-[650px]
+            "
+          >
+            {/* COPY */}
+
+            <div className="ml-auto max-w-[610px]">
+              <div className="mb-4 flex items-center gap-4">
+                <span className="font-sora text-[10px] font-semibold tracking-[0.14em] text-accent md:text-[11px]">
+                  {item.number}
+                </span>
+
+                <span className="h-px w-8 bg-black/15" />
+
+                <span className="font-sora text-[10px] font-semibold uppercase tracking-[0.18em] text-text-muted md:text-[11px]">
+                  {item.eyebrow}
+                </span>
+              </div>
+
+              <h2
+                className="
+                  font-sora
+                  text-[34px]
+                  font-bold
+                  leading-[0.98]
+                  tracking-[-0.05em]
+                  text-brand
+                  sm:text-[40px]
+                  md:text-[46px]
+                  lg:text-[52px]
+                "
+              >
+                {item.title}
+              </h2>
+
+              <p
+                className="
+                  mt-5
+                  max-w-[560px]
+                  font-sora
+                  text-[14px]
+                  leading-[1.65]
+                  text-text-secondary
+                  md:text-[15px]
+                "
+              >
+                {item.body}
+              </p>
+            </div>
+
+            {/* IMAGE */}
+
             <div
-              key={
-                item.number
-              }
-
-              ref={(
-                element
-              ) => {
-                panelRefs.current[
-                  index
-                ] =
-                  element;
-              }}
-
               className="
-                absolute
-
-                left-6
-                right-6
-
-                top-[16svh]
-
-                z-30
-
-                md:left-auto
-                md:right-[7vw]
-
-                md:w-[43vw]
-                md:max-w-[650px]
+                mt-8
+                ml-auto
+                w-full
+                max-w-[610px]
+                overflow-hidden
+                rounded-[20px]
+                border
+                border-black/[0.07]
+                bg-[#FBFBFB]
+                p-4
+                shadow-[0_18px_60px_rgba(24,24,24,0.05)]
+                md:mt-10
+                md:p-5
               "
             >
-              {/* COPY */}
-
-              <div
+              <img
+                src={SUPPORT_IMAGE}
+                alt="THE DOT robot turnaround"
+                draggable={false}
                 className="
-                  ml-auto
-
-                  max-w-[610px]
-                "
-              >
-                <div
-                  className="
-                    mb-4
-
-                    flex
-
-                    items-center
-
-                    gap-4
-                  "
-                >
-                  <span
-                    className="
-                      font-sora
-
-                      text-[10px]
-                      font-semibold
-
-                      tracking-[0.14em]
-
-                      text-accent
-
-                      md:text-[11px]
-                    "
-                  >
-                    {
-                      item.number
-                    }
-                  </span>
-
-                  <span
-                    className="
-                      h-px
-                      w-8
-
-                      bg-black/15
-                    "
-                  />
-
-                  <span
-                    className="
-                      font-sora
-
-                      text-[10px]
-                      font-semibold
-
-                      uppercase
-
-                      tracking-[0.18em]
-
-                      text-text-muted
-
-                      md:text-[11px]
-                    "
-                  >
-                    {
-                      item.eyebrow
-                    }
-                  </span>
-                </div>
-
-                <h2
-                  className="
-                    font-sora
-
-                    text-[34px]
-                    font-bold
-
-                    leading-[0.98]
-
-                    tracking-[-0.05em]
-
-                    text-brand
-
-                    sm:text-[40px]
-
-                    md:text-[46px]
-
-                    lg:text-[52px]
-                  "
-                >
-                  {
-                    item.title
-                  }
-                </h2>
-
-                <p
-                  className="
-                    mt-5
-
-                    max-w-[560px]
-
-                    font-sora
-
-                    text-[14px]
-
-                    leading-[1.65]
-
-                    text-text-secondary
-
-                    md:text-[15px]
-                  "
-                >
-                  {
-                    item.body
-                  }
-                </p>
-              </div>
-
-              {/* IMAGE */}
-
-              <div
-                className="
-                  mt-8
-                  ml-auto
-
+                  block
+                  h-[150px]
                   w-full
-                  max-w-[610px]
-
-                  overflow-hidden
-
-                  rounded-[20px]
-
-                  border
-                  border-black/[0.07]
-
-                  bg-[#FBFBFB]
-
-                  p-4
-
-                  shadow-[0_18px_60px_rgba(24,24,24,0.05)]
-
-                  md:mt-10
-                  md:p-5
+                  select-none
+                  object-contain
+                  sm:h-[180px]
+                  md:h-[210px]
                 "
-              >
-                <img
-                  src={
-                    SUPPORT_IMAGE
-                  }
-
-                  alt="THE DOT robot turnaround"
-
-                  draggable={
-                    false
-                  }
-
-                  className="
-                    block
-
-                    h-[150px]
-                    w-full
-
-                    select-none
-
-                    object-contain
-
-                    sm:h-[180px]
-
-                    md:h-[210px]
-                  "
-                />
-              </div>
+              />
             </div>
-          )
-        )}
+          </div>
+        ))}
       </div>
     </section>
   );

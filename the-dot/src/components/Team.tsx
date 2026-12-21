@@ -8,13 +8,13 @@ export function Team() {
       id="team"
       className="
         relative
-        h-[100svh]
-        min-h-[680px]
+        min-h-[100svh]
         w-full
-        overflow-hidden
         bg-white
         px-4
         md:px-8
+        lg:h-[100svh]
+        lg:overflow-hidden
       "
     >
       <TeamShowcase />

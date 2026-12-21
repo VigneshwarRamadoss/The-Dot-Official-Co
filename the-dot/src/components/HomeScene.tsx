@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useSafeReducedMotion } from "@/lib/use-safe-reduced-motion";
 
 import { Hero } from "./Hero";
-import { HeroBand } from "./HeroBand";
 import { About } from "./About";
 import { TrustedClients } from "./TrustedClients";
 import { WhyUs } from "./WhyUs";
@@ -94,8 +93,6 @@ export function HomeScene({
           }
         />
 
-        <HeroBand />
-
         <About />
 
         <TrustedClients />
@@ -108,7 +105,6 @@ export function HomeScene({
         style={{
           borderBottomLeftRadius: `50% ${activeCurve}px`,
           borderBottomRightRadius: `50% ${activeCurve}px`,
-          boxShadow: "0 20px 50px rgba(0, 0, 0, 0.28)",
         }}
       >
         <WhyUs />
