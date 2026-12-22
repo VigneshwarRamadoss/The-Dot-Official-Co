@@ -207,9 +207,11 @@ export function WhyUs() {
             mx-auto
             w-full
             max-w-[1440px]
-            px-6
+            px-4
             pb-4
-            pt-14
+            pt-10
+            sm:px-6
+            sm:pt-12
             md:px-10
             md:pb-6
             md:pr-24
@@ -224,16 +226,20 @@ export function WhyUs() {
 
           <h2
             className="
-              mt-4
+              mt-3
               max-w-[920px]
               font-sora
-              text-[36px]
+              text-[28px]
               font-bold
-              leading-[0.98]
-              tracking-[-0.055em]
+              leading-[1.02]
+              tracking-[-0.05em]
               text-[#111111]
-              sm:text-[44px]
+              min-[360px]:text-[33px]
+              sm:text-[42px]
+              md:mt-4
               md:text-[56px]
+              md:leading-[0.98]
+              md:tracking-[-0.055em]
               lg:text-[66px]
             "
           >
@@ -242,13 +248,16 @@ export function WhyUs() {
 
           <p
             className="
-              mt-4
+              mt-3
               max-w-[560px]
               font-sora
-              text-[15px]
-              leading-[1.6]
+              text-[14px]
+              leading-[1.58]
               text-black/55
+              min-[360px]:text-[15px]
+              md:mt-4
               md:text-[18px]
+              md:leading-[1.6]
             "
           >
             Your business is different. Your digital strategy should be too.
@@ -278,7 +287,7 @@ export function WhyUs() {
                   : "bg-white text-[#111111]",
               ].join(" ")}
             >
-              <div className="mx-auto w-full max-w-[1440px] px-6 py-10 md:px-10 md:pb-8 md:pl-10 md:pr-24 md:pt-[76px] lg:px-12 lg:pb-10 lg:pr-28 lg:pt-[84px]">
+              <div className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 sm:py-10 md:px-10 md:pb-8 md:pl-10 md:pr-24 md:pt-[76px] lg:px-12 lg:pb-10 lg:pr-28 lg:pt-[84px]">
                 <div
                   className={[
                     "flex w-full flex-col",

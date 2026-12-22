@@ -307,22 +307,31 @@ html.is-preloading body {
 }
 
 .why-tex-media-box {
-  --why-img-max-w: min(86vw, 420px);
-  --why-img-scale: calc(0.32 + var(--tex-open, 0) * 0.68);
+  --why-img-max-w: min(100%, 420px);
+  --why-img-scale: calc(0.54 + var(--tex-open, 0) * 0.46);
   position: relative;
   display: block;
   width: calc(var(--why-img-max-w) * var(--why-img-scale));
-  max-width: min(86vw, 420px);
+  max-width: 100%;
   aspect-ratio: 16 / 10;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 18px;
+}
+
+@media (max-width: 767px) {
+  .why-tex-heading {
+    font-size: clamp(23px, 6.4vw, 32px);
+    line-height: 1.08;
+  }
 }
 
 @media (min-width: 768px) {
   .why-tex-media-box {
     --why-img-max-w: min(50vw, 480px, calc(38svh * 1.6));
+    --why-img-scale: calc(0.32 + var(--tex-open, 0) * 0.68);
     max-width: var(--why-img-max-w);
     max-height: 38svh;
+    border-radius: 22px;
   }
 }
 

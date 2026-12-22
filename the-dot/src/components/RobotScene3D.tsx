@@ -5,6 +5,7 @@ import {
   useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 
 import {
@@ -392,6 +393,16 @@ function RobotModel({
 export function RobotScene3D({
   mode,
 }: RobotScene3DProps) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   return (
     <div
       className="
@@ -410,7 +421,7 @@ export function RobotScene3D({
       */}
 
       <Canvas
-        dpr={[1.25, 2]}
+        dpr={isMobile ? [1, 1.5] : [1.25, 2]}
 
         camera={{
           position: [
@@ -512,7 +523,8 @@ export function RobotScene3D({
 
             blur={2.8}
 
-            resolution={512}
+            resolution={isMobile ? 256 : 512}
+            frames={isMobile ? 1 : Infinity}
 
             far={4}
 

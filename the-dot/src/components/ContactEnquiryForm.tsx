@@ -72,7 +72,7 @@ const TRANSITION_DURATION = 0.2;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const inputBaseClass =
-  "w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 font-sora text-[14px] md:text-[15px] text-white placeholder:text-white/45 transition-colors duration-200 focus:border-white/50 focus:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+  "w-full rounded-xl border border-white/15 bg-white/[0.06] px-4 py-2.5 font-sora text-[16px] md:text-[15px] text-white placeholder:text-white/45 transition-colors duration-200 focus:border-white/50 focus:bg-white/[0.08] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
 interface DropdownLayout {
   placement: "bottom" | "top";
@@ -120,8 +120,8 @@ function ServiceDropdown({
     const rect = trigger.getBoundingClientRect();
     const vh = window.innerHeight;
     const vw = window.innerWidth;
-    const edgeSafeRight = vw >= 900 ? vw - 132 : vw - 86;
-    const width = Math.max(200, Math.min(rect.width, edgeSafeRight - rect.left));
+    const edgeSafeRight = vw >= 900 ? vw - 132 : vw >= 768 ? vw - 86 : vw - 16;
+    const width = Math.max(180, Math.min(rect.width, edgeSafeRight - rect.left));
     const spaceBelow = Math.max(0, vh - rect.bottom - 16);
     const spaceAbove = Math.max(0, rect.top - 84);
     const desiredHeight = 272;
@@ -402,7 +402,7 @@ function ServiceDropdown({
                               : "bg-transparent text-white/88 hover:bg-white/[0.10] hover:text-white",
                           ].join(" ")}
                         >
-                          <span className="truncate">{option}</span>
+                          <span className="whitespace-normal break-words leading-snug">{option}</span>
                           {isSelected && (
                             <svg
                               aria-hidden="true"
@@ -575,10 +575,10 @@ export function ContactEnquiryForm() {
     <section
       aria-label="Contact The Dot"
       data-header-theme="dark"
-      className="relative isolate flex min-h-svh w-full flex-1 flex-col justify-center overflow-x-clip bg-black pb-6 pt-[72px] text-white min-[900px]:h-svh min-[900px]:min-h-0 min-[900px]:pb-5 min-[900px]:pt-[74px] [@media(max-height:660px)]:h-auto [@media(max-height:660px)]:min-h-svh"
+      className="relative isolate flex min-h-svh w-full flex-1 flex-col justify-start overflow-x-clip bg-black pb-8 pt-[68px] text-white sm:justify-center sm:pt-[74px] min-[900px]:h-svh min-[900px]:min-h-0 min-[900px]:pb-5 min-[900px]:pt-[74px] [@media(max-height:660px)]:h-auto [@media(max-height:660px)]:min-h-svh"
     >
       {/* Full-bleed interactive ClayRobot background */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 opacity-60 md:opacity-100">
         <ClayRobot
           placement={robotPlacement}
           response={{
@@ -605,10 +605,10 @@ export function ContactEnquiryForm() {
       />
 
       {/* Centered heading + card aligned safely clear of THE DOT & right curved nav */}
-      <div className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1440px] flex-col pl-4 pr-[84px] sm:pl-8 sm:pr-24 min-[900px]:px-28">
+      <div className="pointer-events-none relative z-20 mx-auto flex w-full max-w-[1440px] flex-col px-4 sm:px-6 md:pl-8 md:pr-24 min-[900px]:px-28">
         <div className="pointer-events-auto flex w-full flex-col items-center gap-4 min-[900px]:gap-5">
           <header className="mx-auto flex w-full max-w-[1000px] flex-col items-center text-center">
-            <h1 className="max-w-[1000px] font-sora text-[clamp(30px,3.9vw,58px)] font-bold leading-[1.03] tracking-[-0.05em] text-white">
+            <h1 className="max-w-[1000px] font-sora text-[clamp(26px,7vw,36px)] font-bold leading-[1.04] tracking-[-0.05em] text-white md:text-[clamp(30px,3.9vw,58px)] md:leading-[1.03]">
               Let&apos;s Build Something{" "}
               <span className="font-editorial font-normal italic tracking-[-0.03em]">
                 Together.

@@ -162,11 +162,11 @@ export function TrustedClients() {
         border-y
         border-black/[0.06]
         bg-white
-        py-10
-        pl-6
-        pr-16
+        px-4
+        py-8
         text-brand
-        sm:pr-20
+        sm:px-6
+        sm:py-10
         md:px-12
         md:py-14
         md:pr-28
@@ -176,7 +176,7 @@ export function TrustedClients() {
       <div
         className="
           mx-auto
-          mb-6
+          mb-5
           w-full
           max-w-[1440px]
           md:mb-8
@@ -184,14 +184,15 @@ export function TrustedClients() {
       >
         <h2
           className="
+            whitespace-nowrap
             font-sora
-            text-[26px]
+            text-[22px]
             font-bold
             leading-[1.08]
             tracking-[-0.04em]
             text-brand
+            min-[360px]:text-[25px]
             sm:text-[30px]
-            md:whitespace-nowrap
             md:text-[36px]
             lg:text-[40px]
           "

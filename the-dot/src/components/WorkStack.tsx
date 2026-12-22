@@ -524,10 +524,10 @@ export function WorkStack({ projects }: WorkStackProps) {
       </div>
 
       {/* LAYER 3: FOREGROUND CONTENT */}
-      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pb-20 pt-20 md:px-8 md:pb-24 md:pt-24">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] px-4 pb-16 pt-[68px] sm:px-6 md:px-8 md:pb-24 md:pt-24">
         {/* HEADER */}
-        <div className="flex items-center justify-center pb-8 pr-12 text-center md:px-24">
-          <h2 className="font-sora text-[clamp(34px,4.5vw,56px)] font-bold leading-[1.0] tracking-[-0.05em] text-[#181818]">
+        <div className="flex items-center justify-center pb-6 text-center md:px-24 md:pb-8">
+          <h2 className="font-sora text-[clamp(28px,7vw,36px)] font-bold leading-[1.02] tracking-[-0.05em] text-[#181818] md:text-[clamp(34px,4.5vw,56px)]">
             Selected{" "}
             <span className="font-editorial font-normal italic tracking-[-0.03em]">
               Work
@@ -536,7 +536,7 @@ export function WorkStack({ projects }: WorkStackProps) {
         </div>
 
       {/* VERTICAL STACKED PROJECT CARDS */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-5 md:gap-6">
         {projects.map((project, index) => (
           <article
             key={project.slug}
@@ -544,7 +544,7 @@ export function WorkStack({ projects }: WorkStackProps) {
             ref={(el) => {
               stackCardRefs.current[index] = el;
             }}
-            className="flex flex-col overflow-hidden rounded-[22px] border border-black/[0.08] bg-[#FAFAF8] shadow-[0_14px_36px_rgba(0,0,0,0.05)] lg:flex-row"
+            className="flex flex-col overflow-hidden rounded-[20px] border border-black/[0.08] bg-[#FAFAF8] shadow-[0_14px_36px_rgba(0,0,0,0.05)] md:rounded-[22px] lg:flex-row"
           >
             <div className="relative aspect-[16/10] w-full shrink-0 overflow-hidden bg-[#EAE7E1] lg:aspect-auto lg:min-h-[320px] lg:w-[44%]">
               <Image
@@ -557,7 +557,7 @@ export function WorkStack({ projects }: WorkStackProps) {
               />
             </div>
 
-            <div className="flex flex-1 flex-col justify-between p-6 md:p-8">
+            <div className="flex flex-1 flex-col justify-between p-5 sm:p-6 md:p-8">
               <div>
                 <div className="flex items-center gap-3">
                   <span className="font-sora text-[11px] font-semibold uppercase tracking-[0.2em] text-black/48 tabular-nums">
@@ -572,12 +572,12 @@ export function WorkStack({ projects }: WorkStackProps) {
                   </span>
                 </div>
 
-                <h3 className="mt-4 font-sora text-[26px] font-bold leading-[1.06] tracking-[-0.04em] text-[#181818] md:text-[30px]">
+                <h3 className="mt-3.5 font-sora text-[23px] font-bold leading-[1.06] tracking-[-0.04em] text-[#181818] min-[360px]:text-[25px] md:mt-4 md:text-[30px]">
                   {project.title}
                 </h3>
 
                 {project.summary && (
-                  <p className="mt-3 font-sora text-[13.5px] leading-[1.6] text-black/68">
+                  <p className="mt-2.5 font-sora text-[13.5px] leading-[1.6] text-black/68 md:mt-3">
                     {project.summary}
                   </p>
                 )}

@@ -19,7 +19,8 @@ export function BrandMark({ tone = "light", className = "" }: BrandMarkProps) {
   return (
     <span
       className={[
-        "inline-flex items-center gap-[10px] font-sora text-[18px] font-bold uppercase leading-none tracking-[0.2em]",
+        "inline-flex items-center gap-[8px] font-sora text-[15.5px] font-bold uppercase leading-none tracking-[0.18em]",
+        "min-[360px]:gap-[10px] min-[360px]:text-[17px] min-[360px]:tracking-[0.2em]",
         "md:gap-[11px] md:text-[22px]",
         isDark ? "text-white" : "text-[#040404]",
         className,
@@ -34,7 +35,7 @@ export function BrandMark({ tone = "light", className = "" }: BrandMarkProps) {
         height={22}
         aria-hidden="true"
         className={[
-          "h-[18px] w-[18px] shrink-0 md:h-[22px] md:w-[22px]",
+          "h-[16px] w-[16px] shrink-0 min-[360px]:h-[18px] min-[360px]:w-[18px] md:h-[22px] md:w-[22px]",
           isDark ? "invert" : "",
         ]
           .filter(Boolean)

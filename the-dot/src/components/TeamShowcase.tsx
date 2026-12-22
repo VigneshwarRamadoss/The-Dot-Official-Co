@@ -360,12 +360,13 @@ export function TeamShowcase() {
           max-w-[960px]
           flex-col
           items-center
-          px-4
-          pt-[64px]
-          pb-6
+          px-3
+          pt-[66px]
+          pb-5
           text-center
           sm:px-8
-          sm:pt-14
+          sm:pt-[70px]
+          sm:pb-6
           md:px-24
           md:pt-[52px]
           md:pb-7
@@ -376,11 +377,13 @@ export function TeamShowcase() {
           className="
             max-w-[960px]
             font-sora
-            text-[clamp(30px,4vw,54px)]
+            text-[clamp(26px,7vw,34px)]
             font-bold
-            leading-[1.02]
+            leading-[1.04]
             tracking-[-0.05em]
             text-[#171717]
+            md:text-[clamp(30px,4vw,54px)]
+            md:leading-[1.02]
           "
         >
           People behind{" "}
@@ -402,10 +405,9 @@ export function TeamShowcase() {
           max-w-[1060px]
           grid-cols-1
           items-start
-          gap-7
-          px-2
-          pr-[52px]
-          sm:pr-16
+          gap-6
+          px-1
+          sm:px-4
           md:px-6
           md:pr-24
           lg:h-full
@@ -681,9 +683,10 @@ export function TeamShowcase() {
           flex
           items-center
           justify-center
-          gap-2.5
+          gap-2
           pt-7
           pb-7
+          min-[360px]:gap-2.5
           sm:gap-4
           lg:pt-4
           lg:pb-6
@@ -699,8 +702,8 @@ export function TeamShowcase() {
           }}
           className="
             grid
-            h-10
-            w-10
+            h-9
+            w-9
             shrink-0
             place-items-center
             rounded-full
@@ -714,6 +717,8 @@ export function TeamShowcase() {
             hover:border-black
             hover:bg-[#181818]
             hover:text-white
+            min-[360px]:h-10
+            min-[360px]:w-10
             sm:h-11
             sm:w-11
           "
@@ -733,17 +738,22 @@ export function TeamShowcase() {
           className="
             relative
             flex
-            h-[64px]
+            h-[58px]
             items-end
-            gap-2.5
-            rounded-[24px]
+            gap-2
+            rounded-[22px]
             border
             border-black/[0.06]
             bg-white/85
-            px-4
-            pb-2.5
+            px-3
+            pb-2
             shadow-[0_18px_55px_rgba(0,0,0,0.065)]
             backdrop-blur-xl
+            min-[360px]:h-[64px]
+            min-[360px]:gap-2.5
+            min-[360px]:rounded-[24px]
+            min-[360px]:px-4
+            min-[360px]:pb-2.5
             sm:h-[70px]
             sm:gap-3
             sm:px-5
@@ -783,14 +793,16 @@ export function TeamShowcase() {
                 }}
                 className={`
                   relative
-                  h-10
-                  w-10
+                  h-9
+                  w-9
                   shrink-0
                   overflow-hidden
                   rounded-full
                   border
                   transition-[opacity,border-color]
                   duration-300
+                  min-[360px]:h-10
+                  min-[360px]:w-10
                   sm:h-11
                   sm:w-11
                   md:h-12
@@ -824,8 +836,8 @@ export function TeamShowcase() {
           }}
           className="
             grid
-            h-10
-            w-10
+            h-9
+            w-9
             shrink-0
             place-items-center
             rounded-full
@@ -839,6 +851,8 @@ export function TeamShowcase() {
             hover:border-black
             hover:bg-[#181818]
             hover:text-white
+            min-[360px]:h-10
+            min-[360px]:w-10
             sm:h-11
             sm:w-11
           "

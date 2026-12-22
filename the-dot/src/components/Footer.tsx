@@ -104,15 +104,26 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
   const router = useRouter();
   const reducedMotion = useSafeReducedMotion();
 
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const [topVisible, setTopVisible] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [topStartShift, setTopStartShift] = useState(140);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobileViewport(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const staticFooterLayout = reducedMotion || isMobileViewport;
 
   /* =========================================================
      TOP BLOCK FADE-IN AT THRESHOLD 0.25 (RUN ONCE)
      ========================================================= */
   useEffect(() => {
-    if (parallaxReveal) return;
+    if (parallaxReveal && !isMobileViewport) return;
 
     const footerEl = footerRef.current;
     if (!footerEl) return;
@@ -124,17 +135,19 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
           observer.disconnect();
         }
       },
-      { threshold: 0.25 }
+      { threshold: isMobileViewport ? 0.1 : 0.25 }
     );
 
     observer.observe(footerEl);
     return () => observer.disconnect();
-  }, [parallaxReveal]);
+  }, [parallaxReveal, isMobileViewport]);
 
   /* =========================================================
      MEASURE CENTER-TO-DOCKED TOP BLOCK OFFSET
      ========================================================= */
   useEffect(() => {
+    if (staticFooterLayout) return;
+
     const stageEl = stageRef.current;
     const topEl = topBlockRef.current;
     const panelEl = panelRef.current;
@@ -161,13 +174,13 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
     resizeObserver.observe(panelEl);
 
     return () => resizeObserver.disconnect();
-  }, []);
+  }, [staticFooterLayout]);
 
   /* =========================================================
      SCROLL PROGRESS ACROSS 200VH FOOTER
      ========================================================= */
   useEffect(() => {
-    if (reducedMotion) return;
+    if (staticFooterLayout) return;
 
     const footerEl = footerRef.current;
     if (!footerEl) return;
@@ -223,10 +236,10 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
         window.cancelAnimationFrame(frame);
       }
     };
-  }, [reducedMotion, parallaxReveal]);
+  }, [staticFooterLayout, parallaxReveal]);
 
-  const showTop = reducedMotion || topVisible;
-  const effectiveProgress = reducedMotion ? 1 : scrollProgress;
+  const showTop = staticFooterLayout || topVisible;
+  const effectiveProgress = staticFooterLayout ? 1 : scrollProgress;
 
   const handleSectionClick = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -271,10 +284,10 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
       ref={footerRef}
       data-header-theme="dark"
       className={`relative w-full bg-black text-white ${
-        parallaxReveal ? "z-10" : "z-20"
+        parallaxReveal && !isMobileViewport ? "z-10" : "z-20"
       } ${
-        reducedMotion
-          ? "overflow-hidden px-4 py-14 sm:px-6 md:px-10 md:py-20"
+        staticFooterLayout
+          ? "overflow-hidden px-4 py-12 sm:px-6 sm:py-14 md:px-10 md:py-20"
           : parallaxReveal
           ? "-mt-[100svh] h-[250svh]"
           : "h-[200svh]"
@@ -286,8 +299,8 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
       <div
         ref={stageRef}
         className={
-          reducedMotion
-            ? "relative mx-auto flex w-full max-w-[1280px] flex-col items-center gap-9"
+          staticFooterLayout
+            ? "relative mx-auto flex w-full max-w-[1280px] flex-col items-center gap-8"
             : "sticky top-0 flex h-[100svh] w-full flex-col items-center justify-end overflow-hidden bg-black px-4 pb-5 pt-16 sm:px-6 sm:pb-6 md:px-10 md:pb-9"
         }
       >
@@ -296,9 +309,9 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
            ================================================= */}
         <div
           ref={topBlockRef}
-          className="relative z-20 mx-auto mb-6 flex w-full max-w-[1280px] flex-col items-center text-center md:mb-9"
+          className="relative z-20 mx-auto mb-2 flex w-full max-w-[1280px] flex-col items-center text-center md:mb-9"
           style={
-            reducedMotion
+            staticFooterLayout
               ? undefined
               : {
                   transform: `translateY(${
@@ -346,13 +359,15 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
             className="
               mt-5
               font-sora
-              text-[40px]
+              text-[32px]
               font-bold
-              leading-[1.02]
+              leading-[1.04]
               tracking-[-0.045em]
               text-white
+              min-[360px]:text-[38px]
               sm:text-[52px]
               md:text-[64px]
+              md:leading-[1.02]
             "
           >
             Let&apos;s build{" "}
@@ -420,18 +435,19 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
             boxShadow: "0 24px 80px rgba(0, 0, 0, 0.45)",
             opacity: effectiveProgress,
             transform: `translateY(${(1 - effectiveProgress) * 100}%)`,
-            willChange: reducedMotion ? undefined : "transform, opacity",
+            willChange: staticFooterLayout ? undefined : "transform, opacity",
           }}
         >
           {/* FOUR CONTENT-SIZED COLUMNS WITH EQUAL GAPS ON DESKTOP */}
           <div
             className="
               grid
-              grid-cols-2
+              grid-cols-1
               items-start
-              gap-x-6
-              gap-y-5
+              gap-x-5
+              gap-y-6
               text-left
+              min-[380px]:grid-cols-2
               min-[900px]:grid-cols-[repeat(4,max-content)]
               min-[900px]:justify-between
               min-[900px]:gap-y-0
@@ -557,7 +573,7 @@ export function Footer({ parallaxReveal = false }: FooterProps) {
                 <li>
                   <a
                     href="mailto:admin@thedot.in"
-                    className="inline-block font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm sm:text-[14.5px] min-[900px]:text-[15px]"
+                    className="inline-block break-all font-sora text-[13.5px] leading-[1.4] text-white/85 transition-colors duration-200 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black rounded-sm sm:break-normal sm:text-[14.5px] min-[900px]:text-[15px]"
                   >
                     admin@thedot.in
                   </a>

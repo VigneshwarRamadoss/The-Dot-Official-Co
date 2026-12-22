@@ -456,7 +456,7 @@ export function NavigationTrigger({
       {!isOpen && !isPersistentScene && (
         <div
           aria-hidden="true"
-          className="fixed bottom-0 right-0 top-0 z-[88] w-[24px]"
+          className="fixed bottom-0 right-0 top-0 z-[88] hidden w-[24px] md:block"
           onPointerEnter={() => {
             if (collapsedRef.current) {
               expandCurve();
@@ -502,7 +502,7 @@ export function NavigationTrigger({
           right-0
           top-0
           z-[90]
-          flex
+          hidden
           items-center
           justify-end
           border-0
@@ -513,6 +513,7 @@ export function NavigationTrigger({
           focus-visible:ring-2
           focus-visible:ring-[#181818]
           will-change-transform
+          md:flex
         "
         style={{
           width: `${EDGE_CURVE_WIDTH}px`,

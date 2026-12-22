@@ -8,6 +8,7 @@ import { markSkipPreloader } from "@/lib/transition-state";
 import { BrandMark } from "./BrandMark";
 import { NavigationTrigger } from "./NavigationTrigger";
 import { FullscreenMenu } from "./FullscreenMenu";
+import { GrokBot } from "./mascot/GrokBot";
 
 function getSectionFromPath(pathname: string) {
   if (pathname === "/book-a-call") return "contact";
@@ -130,25 +131,18 @@ export function Navigation() {
   };
 
   const triggerVisible = pathname !== "/" || homeNavReady;
+  const isDarkHeader = surfaceTone === "dark";
 
   return (
     <>
       <header
-        className="
-          pointer-events-none
-          fixed
-          left-0
-          right-0
-          top-0
-          z-40
-
-          bg-transparent
-
-          px-6
-          py-6
-
-          md:px-12
-        "
+        className={[
+          "pointer-events-none fixed left-0 right-0 top-0 z-40 px-4 py-2.5 backdrop-blur-md transition-colors duration-200 sm:px-6",
+          "md:border-b-0 md:bg-transparent md:px-12 md:py-6 md:backdrop-blur-none",
+          isDarkHeader
+            ? "border-b border-white/10 bg-black/82"
+            : "border-b border-black/[0.06] bg-white/90",
+        ].join(" ")}
       >
         <div
           className="
@@ -177,20 +171,45 @@ export function Navigation() {
               event.preventDefault();
               handleSelectSection("hero");
             }}
-            className="inline-flex items-center transition-opacity hover:opacity-75"
+            className="inline-flex min-h-[40px] items-center transition-opacity hover:opacity-75 md:min-h-0"
           >
             <BrandMark tone={surfaceTone} />
           </Link>
 
           {triggerVisible && (
-            <NavigationTrigger
-              isOpen={menuOpen}
-              activeSection={activeSection}
-              routeMode={contactFormMode ? "contact-form" : "default"}
-              onToggle={() => {
-                setMenuOpen((previous) => !previous);
-              }}
-            />
+            <>
+              <button
+                type="button"
+                aria-label="Open navigation"
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((previous) => !previous)}
+                className={[
+                  "inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border shadow-[0_6px_18px_rgba(0,0,0,0.14)] transition-transform active:scale-95 md:hidden",
+                  "focus-visible:outline-none focus-visible:ring-2",
+                  isDarkHeader
+                    ? "border-white/25 bg-[#181818] focus-visible:ring-white"
+                    : "border-black/15 bg-[#181818] focus-visible:ring-[#181818]",
+                ].join(" ")}
+              >
+                <GrokBot
+                  animation="idle"
+                  playing
+                  loop
+                  size={38}
+                  className="pointer-events-none block"
+                  style={{ filter: "invert(1)" }}
+                />
+              </button>
+
+              <NavigationTrigger
+                isOpen={menuOpen}
+                activeSection={activeSection}
+                routeMode={contactFormMode ? "contact-form" : "default"}
+                onToggle={() => {
+                  setMenuOpen((previous) => !previous);
+                }}
+              />
+            </>
           )}
         </div>
       </header>

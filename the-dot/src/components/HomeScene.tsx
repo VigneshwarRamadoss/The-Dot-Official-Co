@@ -21,9 +21,18 @@ export function HomeScene({
   const whyWrapperRef = useRef<HTMLDivElement>(null);
   const reducedMotion = useSafeReducedMotion();
   const [curveDepth, setCurveDepth] = useState(0);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
-    if (reducedMotion) return;
+    const mq = window.matchMedia("(max-width: 767px)");
+    const sync = () => setIsMobile(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    if (reducedMotion || isMobile) return;
 
     const whyEl = whyWrapperRef.current;
     if (!whyEl) return;
@@ -66,9 +75,9 @@ export function HomeScene({
         window.cancelAnimationFrame(frame);
       }
     };
-  }, [reducedMotion]);
+  }, [reducedMotion, isMobile]);
 
-  const activeCurve = reducedMotion ? 32 : curveDepth;
+  const activeCurve = isMobile ? 22 : reducedMotion ? 32 : curveDepth;
 
   return (
     <div

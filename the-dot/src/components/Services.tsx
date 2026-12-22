@@ -142,12 +142,12 @@ function computeCarouselMetrics(
     };
   }
 
-  // Mobile (< 620px): readable horizontal carousel card clear of right-side nav
+  // Mobile (< 620px): readable horizontal carousel card with subtle edge previews
   const gap = 12;
-  const cardWidth = Math.round(clamp(safeWidth - 104, 248, 290));
-  const availableHeight = Math.max(252, safeHeight - 260);
+  const cardWidth = Math.round(clamp(safeWidth - 52, 252, 336));
+  const availableHeight = Math.max(236, safeHeight - 246);
   const cardHeight = Math.round(
-    clamp(Math.max(256, cardWidth * 0.88), 252, availableHeight)
+    clamp(Math.max(238, cardWidth * 0.85), 236, availableHeight)
   );
   return {
     viewportWidth: safeWidth,
@@ -468,19 +468,19 @@ export function Services({ asMainHeading = false }: ServicesProps) {
       ref={sectionRef}
       id="services"
       data-header-theme="light"
-      className="relative flex min-h-[100svh] h-[100svh] max-h-[100svh] w-full flex-col justify-center overflow-hidden overscroll-contain bg-[#F8F7F4] pb-5 pt-[76px] sm:pt-[82px] [@media(max-height:560px)]:h-auto [@media(max-height:560px)]:max-h-none"
+      className="relative flex min-h-[100svh] h-[100svh] max-h-[100svh] w-full flex-col justify-center overflow-hidden overscroll-contain bg-[#F8F7F4] pb-5 pt-[62px] sm:pt-[74px] md:pt-[82px] [@media(max-height:640px)]:h-auto [@media(max-height:640px)]:max-h-none"
     >
       {/* STATIONARY CENTERED HEADER + UPPER-RIGHT PROGRESS INDICATOR */}
-      <div className="relative z-20 mx-auto w-full max-w-[1440px] shrink-0 pl-5 pr-[84px] sm:pl-8 sm:pr-24 md:px-28">
+      <div className="relative z-20 mx-auto w-full max-w-[1440px] shrink-0 px-4 sm:px-6 md:px-28">
         <div className="relative mx-auto flex max-w-[1000px] flex-col items-center text-center">
-          <HeadingTag className="max-w-[1000px] font-sora text-[clamp(30px,4vw,58px)] font-bold leading-[1.03] tracking-[-0.045em] text-[#171717]">
+          <HeadingTag className="max-w-[1000px] font-sora text-[clamp(24px,6.8vw,34px)] font-bold leading-[1.04] tracking-[-0.045em] text-[#171717] md:text-[clamp(30px,4vw,58px)] md:leading-[1.03]">
             Everything your business needs to{" "}
             <span className="font-editorial font-normal italic tracking-[-0.03em]">
               grow digitally.
             </span>
           </HeadingTag>
 
-          <p className="mt-3 max-w-[680px] font-sora text-[14px] leading-[1.58] text-black/55 sm:text-[15px] md:text-[17px]">
+          <p className="mt-2 max-w-[680px] font-sora text-[13px] leading-[1.52] text-black/55 min-[360px]:text-[13.5px] sm:text-[15px] md:mt-3 md:text-[17px] md:leading-[1.58]">
             We combine creative thinking, technical expertise and strategic
             execution to deliver solutions that make an impact.
           </p>
@@ -527,7 +527,7 @@ export function Services({ asMainHeading = false }: ServicesProps) {
             stepBy(-1);
           }
         }}
-        className="relative mt-3 w-full shrink-0 overflow-hidden py-4 focus:outline-none md:mt-5 md:py-5"
+        className="relative mt-2 w-full shrink-0 touch-pan-y overflow-hidden py-3 focus:outline-none sm:mt-3 sm:py-4 md:mt-5 md:py-5"
       >
         <motion.div
           style={{ height: `${metrics.cardHeight}px`, x: trackX }}

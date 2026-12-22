@@ -41,9 +41,9 @@ export function LegalDocument({ policy }: LegalDocumentProps) {
 
           {section.table && (
             <div className="mt-5 overflow-x-auto rounded-lg border border-[#111111]/12 bg-white">
-              <table className="w-full min-w-[520px] border-collapse text-left font-sora text-[14px] leading-[1.6] md:text-[15px]">
+              <table className="w-full border-collapse text-left font-sora text-[14px] leading-[1.6] sm:min-w-[520px] md:text-[15px]">
                 <caption className="sr-only">{section.table.caption}</caption>
-                <thead className="border-b border-[#111111]/12 bg-[#111111]/[0.03]">
+                <thead className="hidden border-b border-[#111111]/12 bg-[#111111]/[0.03] sm:table-header-group">
                   <tr>
                     {section.table.columns.map((column) => (
                       <th
@@ -56,20 +56,23 @@ export function LegalDocument({ policy }: LegalDocumentProps) {
                     ))}
                   </tr>
                 </thead>
-                <tbody>
+                <tbody className="block sm:table-row-group">
                   {section.table.rows.map((row, rIndex) => (
                     <tr
                       key={rIndex}
-                      className={
-                        rIndex > 0 ? "border-t border-[#111111]/10" : ""
-                      }
+                      className={[
+                        "block sm:table-row",
+                        rIndex > 0 ? "border-t border-[#111111]/10" : "",
+                      ].join(" ")}
                     >
                       {row.map((cell, cIndex) => (
                         <td
                           key={cIndex}
                           className={[
-                            "px-4 py-3.5 align-top text-[#111111]/82",
-                            cIndex === 0 ? "font-medium text-[#111111]" : "",
+                            "block break-words px-4 align-top text-[#111111]/82 sm:table-cell sm:py-3.5",
+                            cIndex === 0
+                              ? "pb-1 pt-3.5 font-semibold text-[#111111] sm:font-medium"
+                              : "pb-3.5 pt-0.5 sm:pt-3.5",
                           ]
                             .filter(Boolean)
                             .join(" ")}

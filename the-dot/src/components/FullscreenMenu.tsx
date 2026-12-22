@@ -608,48 +608,85 @@ export function FullscreenMenu({
 
               flex-col
 
-              px-7
-              py-8
+              px-5
+              py-5
 
               text-white
 
-              sm:px-10
-              sm:py-9
+              sm:px-8
+              sm:py-8
 
               md:px-12
               md:py-10
+              md:pr-[174px]
 
               lg:px-16
               lg:py-12
+              lg:pr-[174px]
             "
-
-            style={{
-              paddingRight:
-                `${EDGE_CURVE_WIDTH + 54}px`,
-            }}
           >
             {/* ===========================================
-                THE DOT
+                THE DOT + MOBILE CLOSE
                =========================================== */}
 
-            <button
-              type="button"
-              onClick={returnHome}
-              aria-label="THE DOT — Home"
-              className="
-                w-fit
-                cursor-pointer
-                transition-opacity
-                duration-300
-                hover:opacity-55
-                focus-visible:outline-none
-                focus-visible:ring-2
-                focus-visible:ring-white/60
-                rounded-sm
-              "
-            >
-              <BrandMark tone="dark" />
-            </button>
+            <div className="flex items-center justify-between gap-4">
+              <button
+                type="button"
+                onClick={returnHome}
+                aria-label="THE DOT — Home"
+                className="
+                  w-fit
+                  cursor-pointer
+                  transition-opacity
+                  duration-300
+                  hover:opacity-55
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-white/60
+                  rounded-sm
+                "
+              >
+                <BrandMark tone="dark" />
+              </button>
+
+              <button
+                type="button"
+                aria-label="Close navigation"
+                onClick={handleClose}
+                className="
+                  inline-flex
+                  h-11
+                  w-11
+                  shrink-0
+                  cursor-pointer
+                  items-center
+                  justify-center
+                  rounded-full
+                  border
+                  border-white/20
+                  bg-white/[0.06]
+                  text-white
+                  transition-colors
+                  hover:bg-white/[0.14]
+                  focus-visible:outline-none
+                  focus-visible:ring-2
+                  focus-visible:ring-white/60
+                  md:hidden
+                "
+              >
+                <svg
+                  aria-hidden="true"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  className="h-5 w-5"
+                >
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </div>
 
             {/* ===========================================
                 MENU
@@ -785,28 +822,34 @@ export function FullscreenMenu({
 
                             group
 
-                            -ml-24
+                            mx-0
 
                             flex
 
-                            w-[calc(100%+9.5rem)]
+                            w-full
 
                             items-center
 
-                            gap-5
+                            gap-4
 
                             bg-transparent
 
-                            py-[13px]
+                            py-2.5
 
-                            pl-24
-                            pr-14
+                            px-0
 
                             text-left
 
                             cursor-pointer
 
                             outline-none
+
+                            sm:-ml-24
+                            sm:w-[calc(100%+9.5rem)]
+                            sm:gap-5
+                            sm:py-[13px]
+                            sm:pl-24
+                            sm:pr-14
                           "
                         >
                           {/* ===============================
@@ -855,7 +898,7 @@ export function FullscreenMenu({
                             className={`
                               font-sora
 
-                              text-[34px]
+                              text-[28px]
 
                               font-bold
 
@@ -866,6 +909,8 @@ export function FullscreenMenu({
                               transition-all
 
                               duration-300
+
+                              min-[375px]:text-[34px]
 
                               sm:text-[40px]
 
@@ -1014,7 +1059,11 @@ export function FullscreenMenu({
 
           z-[20]
 
+          hidden
+
           h-[100svh]
+
+          md:block
         "
 
         style={{

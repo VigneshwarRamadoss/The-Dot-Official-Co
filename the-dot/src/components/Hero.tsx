@@ -905,11 +905,12 @@ export function Hero({
           flex-col
           items-center
 
-          px-5
-          pb-5
-          pt-[78px]
+          px-4
+          pb-4
+          pt-[64px]
 
           sm:px-7
+          sm:pt-[76px]
 
           md:px-10
           md:pb-7
@@ -931,14 +932,16 @@ export function Hero({
           <h1
             className="
               font-sora
-              text-[29px]
+              text-[24px]
               font-bold
-              leading-[0.98]
+              leading-[1.0]
               tracking-[-0.05em]
               text-brand
 
+              min-[360px]:text-[28px]
               sm:text-[35px]
               md:text-[42px]
+              md:leading-[0.98]
               lg:text-[46px]
               xl:text-[50px]
             "
@@ -959,14 +962,17 @@ export function Hero({
           <p
             className="
               mx-auto
-              mt-3
+              mt-2.5
               max-w-[620px]
               font-sora
-              text-[13px]
-              leading-[1.55]
+              text-[12.5px]
+              leading-[1.52]
               text-black/55
+              min-[360px]:text-[13px]
               sm:text-[14px]
+              md:mt-3
               md:text-[15px]
+              md:leading-[1.55]
             "
           >
             From building digital products to creating content that connects, we
@@ -983,8 +989,8 @@ export function Hero({
           className="
             relative
 
-            mt-5
-            h-[35svh]
+            mt-4
+            h-[clamp(132px,23svh,200px)]
             w-full
 
             shrink-0
@@ -992,6 +998,7 @@ export function Hero({
             overflow-visible
 
             md:mt-6
+            md:h-[35svh]
           "
         >
           {HERO_VIDEOS.map(
@@ -1019,9 +1026,11 @@ export function Hero({
 
                   aspect-video
 
+                  w-[min(74vw,320px)]
+
                   overflow-hidden
 
-                  rounded-[18px]
+                  rounded-[16px]
 
                   border
                   border-black/10
@@ -1031,12 +1040,10 @@ export function Hero({
                   shadow-[0_22px_65px_rgba(24,24,24,0.11)]
 
                   will-change-transform
-                "
 
-                style={{
-                  width:
-                    "min(65vw, 760px, 64svh)",
-                }}
+                  md:w-[min(65vw,760px,64svh)]
+                  md:rounded-[18px]
+                "
               >
                 <video
                   ref={(
@@ -1101,11 +1108,13 @@ export function Hero({
             relative
             z-20
 
-            mt-6
+            mt-4
 
             flex
             flex-col
             items-center
+
+            md:mt-6
           "
         >
           <div
@@ -1115,14 +1124,15 @@ export function Hero({
               flex-wrap
               items-center
               justify-center
-              gap-3
+              gap-2.5
+              sm:gap-3
             "
           >
             <Button
               href="/contact"
               variant="primary"
               onClick={() => markSkipPreloader()}
-              className="px-7 py-[17px] text-[11px] uppercase tracking-[0.15em] md:text-[12px]"
+              className="px-5 py-3 text-[10.5px] uppercase tracking-[0.14em] min-[360px]:px-6 min-[360px]:py-3.5 sm:px-7 sm:py-[17px] sm:text-[11px] sm:tracking-[0.15em] md:text-[12px]"
             >
               Start a Project
             </Button>
@@ -1145,18 +1155,22 @@ export function Hero({
                 border
                 border-black/15
                 bg-white
-                px-6
-                py-[17px]
+                px-5
+                py-3
                 font-sora
-                text-[11px]
+                text-[10.5px]
                 font-semibold
                 uppercase
-                tracking-[0.15em]
+                tracking-[0.14em]
                 text-brand
                 transition-colors
-                duration-300
-                hover:border-black
-                hover:bg-[#F5F5F5]
+                hover:border-black/40
+                min-[360px]:px-6
+                min-[360px]:py-3.5
+                sm:px-6
+                sm:py-[17px]
+                sm:text-[11px]
+                sm:tracking-[0.15em]
                 md:text-[12px]
               "
             >
